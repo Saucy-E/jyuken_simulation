@@ -769,7 +769,9 @@ const P_RUSH=.04,P_FRZ=.005,RUSH_SET=3,RUSH_CONT=.5,LWR=[0,1,1,.4];
 const rushM=c=>c>=2?1.45:1.25;
 // RUSHの出やすさ：直前の総合偏差値で補正（逆転要素）。偏差値30で×1.5、50で×1.0、70以上で×0.5。同級生は補正なし
 const RUSH_ADJ=.25,rushF=st=>st.zNow==null?1:clamp(1-RUSH_ADJ*st.zNow,.5,1.5);
-function rushPre(st){let fr=false,stt=false;const rf=rushF(st);if(!st.rush){if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt)st.rush={left:RUSH_SET,cont:0}}return{fr,stt}}
+// RUSHから遠ざかるほど入りやすく：最後のRUSHが終わってから（またはプレイ開始から）1学期ごとに突入率+RUSH_DRY倍
+const RUSH_DRY=.015,dryF=st=>1+RUSH_DRY*(st.dry||0);
+function rushPre(st){let fr=false,stt=false;const rf=rushF(st)*dryF(st);if(!st.rush){st.dry=(st.dry||0)+1;if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt){st.rush={left:RUSH_SET,cont:0};st.dry=0}}return{fr,stt}}
 function rushPost(st,info){const R=st.rush;if(!R)return null;const o={on:true,st:info.stt,fr:info.fr,cont:R.cont,m:rushM(R.cont),res:null};R.left--;
  if(R.left<=0){if(rnd()<RUSH_CONT){R.cont++;R.left=RUSH_SET;o.res=R.cont>=2&&R.cont==2?'super':'cont'}else{st.rush=null;o.res='end'}}o.left=st.rush?st.rush.left:0;o.next=st.rush?st.rush.cont:null;return o}
 const DUPM=[0,1,2.4,4.5],NREEL=3,P_DUP_ASSIST=.0085;
@@ -1157,7 +1159,7 @@ function profHTML(){const so=apHTML();
 const rng=v=>{const a=Math.min(...v),b=Math.max(...v);return a==b?a:a+'〜'+b};
 const lsum=d0=>{const d={};for(const k in d0){const kk=k=='m1'||k=='m2'?'math':k;d[kk]=(d[kk]||0)+d0[k]}const e=Object.entries(d).filter(([,x])=>x>0);if(!e.length)return'効果なし';if(e.length>=5){const v=e.map(x=>x[1]);return`全${e.length}教科 +${rng(v)}`}return e.map(([k,x])=>`${k=='math'?(S.hist.length>18?'数学':'算数'):nm(k)}+${x}`).join(' ')};
 const lspec=L=>L.c.map(c=>`${{all:'全教科',any:'どれか1教科',weak:'苦手科目',strong:'得意科目',math:'数学',rika:'理科',shakai:'社会',kiso:'理科基礎',phy:'物理',chem:'化学',bio:'生物',geo:'地学',wh:'世界史',jh:'日本史',gg:'地理'}[c.k]||nm(c.k)} +${c.lo}〜${c.hi}`).join('・')+(L.a?`（${APT.find(a=>a.k==L.a).n}の素質が効く）`:'');
-const rushRate=()=>S.rush?'':`・次のRUSH突入率 ${f1((P_RUSH+P_FRZ)*rushF(S)*100)}%`;
+const rushRate=()=>S.rush?'':`・次のRUSH突入率 ${f1((P_RUSH+P_FRZ)*rushF(S)*dryF({dry:(S.dry||0)+1})*100)}%${(S.dry||0)>=6?'↑':''}`;
 function slotHTML(es){const hs=es.filter(h=>h.rl);
  if(!hs.length)return`<section class="slotbox"><h2>学習スロット <small>リールに止まった学習で教科が伸びる${rushRate()}</small></h2><div class="reels">${[0,1,2].map(()=>`<div class="reel idle"><b class="ln">？</b><span class="lc">PUSHで回す</span></div>`).join('')}</div></section>`;
  const multi=hs.length>1,rh=[...hs].reverse().find(h=>h.rush),R=rh&&rh.rush;
@@ -1175,7 +1177,7 @@ function sheetHTML(h){const keys=Object.keys(S.vals).sort((a,b)=>{const ia=ORDER
  `<div class="legend"><span>ランク（偏差値）</span>${RK.map(([r,v])=>`<span><span class="rk r${r}">${r}</span>${v>0?v+'〜':'38未満'}</span>`).join('')}<span>伸びは同学年の同じ時期の伸びと、学力は同学年の累計と比べた偏差値</span></div>`}
 const misHTML=()=>{const m=misOf();return m?`<div class="mis"><span>今回のミッション</span><b>${esc(m.n)}</b></div>`:''};
 function recHTML(){const r=ls.get('jk-rec',{}),got=ls.get('jk-ach',{});const nx=ACH.find(a=>!got[a.id]);return r.plays?`<div class="ev rec"><span class="k">これまでの記録（通算${r.plays}回・合格${r.pass||0}回・ミッション達成${r.mis||0}回）</span>${r.best?`<span class="et">自己ベスト ${urkBadge(r.best.dev)} ${esc(r.best.name)}</span>`:'<span class="et">まだ合格した大学はない</span>'}${nx?`<small>次の実績：${esc(nx.n)}（${esc(nx.d)}）</small>`:''}</div>`:''}
-function evHTML(es){if(!es.length)return`${recHTML()}<div class="ev"><span class="et">入学式</span><small>ランドセルを背負って12年間のスタート。1年は3学期。ボタンを1回押すごとに1学期が過ぎる。各教科は授業で少しずつ伸び、さらに学習スロットの3つのリールに止まった学習（百マス計算、読書、英単語帳など）が、関係する教科を素質に応じた幅で伸ばす。同じ学習が2つ揃うと×2.4、3つで×4.5。まれにRUSHに突入し（偏差値が低いほど突入しやすい）、学習効果とレア出現率が上がる（3学期ごとに50%で継続、2回継続で超RUSH）。</small></div>`;
+function evHTML(es){if(!es.length)return`${recHTML()}<div class="ev"><span class="et">入学式</span><small>ランドセルを背負って12年間のスタート。1年は3学期。ボタンを1回押すごとに1学期が過ぎる。各教科は授業で少しずつ伸び、さらに学習スロットの3つのリールに止まった学習（百マス計算、読書、英単語帳など）が、関係する教科を素質に応じた幅で伸ばす。同じ学習が2つ揃うと×2.4、3つで×4.5。まれにRUSHに突入し（偏差値が低いほど、RUSHから遠ざかっているほど突入しやすい）、学習効果とレア出現率が上がる（3学期ごとに50%で継続、2回継続で超RUSH）。</small></div>`;
  const multi=es.length>1;let o=`<div class="tcs">${es.map(h=>`<span class="tc c${h.tc}">${multi?TN[h.tm]+' ':'今学期の調子 '}${TC[h.tc].n}${TC[h.tc].m!=1?'（×'+TC[h.tc].m+'）':''}</span>`).join('')}</div>`;const base=o;
  for(const h of es){const tl=multi?tlabel(h.T)+'・':'';
   if(h.ch)o+=`<div class="ev ${h.ch.g?'pos':'neg'}"><span class="k">${tl}選択イベント：「${esc(h.ch.a)}」を選んだ</span><span class="et">${esc(h.ch.t)}</span><small>${esc(h.ch.q)}</small></div>`;
@@ -1299,7 +1301,7 @@ ${achHTML()}</div></section>
   <details><summary>学力の伸び方（学習スロット）</summary><ul>
    <li>毎学期、3つのリールに<b>学習内容</b>（百マス計算・読書・英単語帳など約190種）が止まり、関係する教科が伸びる。どれだけ伸びるかは<b>素質</b>しだい。授業でも全教科が少しずつ伸びる。</li>
    <li>同じ学習が2つ揃うと<b>ダブル</b>（×2.4）、3つで<b>トリプル</b>（×4.5）。<b>レア</b>・<b>激レア</b>の学習は伸びが大きい。</li>
-   <li>まれに<b>RUSH</b>に突入し、3学期のあいだ学習効果とレアの出やすさが上がる。50%で継続し、2回続くと<b>超RUSH</b>。偏差値が低いときほど入りやすい。</li></ul></details>
+   <li>まれに<b>RUSH</b>に突入し、3学期のあいだ学習効果とレアの出やすさが上がる。50%で継続し、2回続くと<b>超RUSH</b>。偏差値が低いときほど、RUSHから遠ざかっているほど入りやすい（それでも1回も入らない回もある）。</li></ul></details>
   <details><summary>素質・成長期・出来事</summary><ul>
    <li><b>素質</b>は言語理解・数的処理・論理的思考・記憶力・集中力の5つ（1〜5）。最初はヒミツで、終わると公開される。</li>
    <li><b>成長期</b>は5つの型があり、伸びる時期が違う（12年間の伸びの合計はどの型も同じ）。</li>
