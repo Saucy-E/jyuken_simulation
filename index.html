@@ -960,7 +960,7 @@ function celebrate(from){const es=S.hist.slice(from);if(!es.length)return;const 
    if(h.ch&&h.ch.g)sparkleAt(document.querySelector('.ev.pos'),12)}
   document.querySelectorAll('.evs .ev.pos').forEach((e,i)=>setTimeout(()=>sparkleAt(e,8),i*120));
   const neg=document.querySelector('.evs .ev.neg');if(neg)shake(neg);
- },reduce?0:1500+(es.some(h=>h.rush&&h.rush.fr)?1300:es.some(h=>h.rush&&h.rush.st)?700:0)+(es.some(h=>h.rush&&h.rush.res)?900:0))}
+ },reduce?0:celebDelay()+(es.some(h=>h.rush&&h.rush.fr)?1300:es.some(h=>h.rush&&h.rush.st)?700:0)+(es.some(h=>h.rush&&h.rush.res)?900:0))}
 function passFx(big){cutin(big?'春から大学生!!':'合格!!','gold');SFX.jackpot();bigShake();coins(big?70:45);stars(40);popText(big?'祝 合格!!':'合格!!','pass');confetti(big?160:110,{rain:true,petal:true,cols:['#ffc0d0','#ffd6e0','#ff9fb5','#ffffff','#ffe4ec'],v:2,life:220});confetti(70);buzz([40,40,80])}
 function failFx(){popText('不合格…','dn');shake(document.querySelector('.ticket'));buzz(120)}
 /* ---------- game flow ---------- */
@@ -1098,7 +1098,9 @@ function achHTML(){const got=ls.get('jk-ach',{}),col=ls.get('jk-col',[]),lrn=ls.
 
 /* ---------- auto modes ---------- */
 // 自動モードの待ち時間：演出が終わってから、結果を見る時間をこれだけ取る
-const SPD=[{n:'ゆっくり',ms:2600},{n:'ふつう',ms:1500},{n:'速い',ms:700}];
+const SPD=[{n:'ゆっくり',ms:2600},{n:'ふつう',ms:1500},{n:'速い',ms:300}];
+// 「速い」の自動プレイ中は演出そのものも短くする
+const fastAuto=()=>!!(S&&S.auto&&S.spd==2),celebDelay=()=>fastAuto()?750:1500;
 let animUntil=0;const holdAnim=ms=>{animUntil=Math.max(animUntil,performance.now()+ms)};
 let autoTimer=null;
 const fitCount=b=>{const ks=b?[...SOC.map(s=>'soc:'+s),...KISO.map(s=>'kiso:'+s)]:[...SCI.map(s=>'sci:'+s),...SOC.map(s=>'soc:'+s)];return ks.filter(k=>matchLv(S,k)<=1).length};
@@ -1322,11 +1324,11 @@ function renderGame(anim){const p=S.phase;if(S.mis==null&&S.ap0)S.mis=pickMis(S)
  if(anim&&!reduce){busy=true;const els=[...document.querySelectorAll('.gain[data-to]')];const bs=batchE(),rus=bs.map(h=>h.rush).filter(Boolean),FR=rus.some(r=>r.fr),ST=rus.some(r=>r.st),D=FR?1300:ST?700:0;const t0=performance.now()+D;
   if(FR){const f=document.createElement('div');f.className='freeze';f.innerHTML='<span>……</span>';document.body.appendChild(f);SFX.freeze();setTimeout(()=>{f.remove();flash('rgba(255,255,255,.9)')},1150)}
   if(ST)setTimeout(()=>{cutin(FR?'プレミアRUSH!!':'RUSH突入!!','prem');SFX.rush();stars(50);bigShake();buzz([50,30,50,30,120])},FR?1150:0);
-  const rs=[...document.querySelectorAll('.reel[data-li]')].map(e=>({e,html:e.innerHTML,L:LEARN[+e.dataset.li],done:false}));const gap=rs.length>3?120:300,rEnd=rs.length?380+rs.length*gap:0;
+  const rs=[...document.querySelectorAll('.reel[data-li]')].map(e=>({e,html:e.innerHTML,L:LEARN[+e.dataset.li],done:false}));const FST=fastAuto(),R0=FST?180:380,gap=FST?(rs.length>3?60:130):(rs.length>3?120:300),rEnd=rs.length?R0+rs.length*gap:0,GS=FST?120:300,GI=FST?25:60;
   const names=LEARN.filter(L=>L.y0<=(S.hist.length-1)/3&&(S.hist.length-1)/3<=L.y1+1).map(L=>L.n);
   rs.forEach(r=>{r.e.classList.add('spin');r.e.innerHTML=`<b class="ln">${esc(pick2(names))}</b>`});if(rs.length)SFX.spinL();
-  const rstep=t=>{const el=t-t0;rs.forEach((r,j)=>{if(r.done)return;if(el<380+(j+1)*gap){if(((el/70)|0)!=r.f){r.f=(el/70)|0;r.e.firstChild.textContent=pick2(names)}}else{r.done=true;r.e.classList.remove('spin');r.e.innerHTML=r.html;r.e.classList.add('landed');SFX.stop(r.L.r);if(r.L.r>=2)sparkleAt(r.e,r.L.r>=3?30:14);if(r.e.classList.contains('dup')&&r.e.querySelector('.dupb'))setTimeout(()=>{cutin(r.e.querySelector('.dupb').textContent.startsWith('トリプル')?'トリプル!!!':'ダブル!!','hot');SFX.jackpot()},150);else if(r.L.r>=3&&!rs.slice(0,j).some(x=>x.L.r>=3)){cutin('激レア学習!!','prem');SFX.jackpot()}}});if(rs.some(r=>!r.done))requestAnimationFrame(rstep)};if(rs.length)requestAnimationFrame(rstep);
-  setTimeout(()=>SFX.reel(),rEnd+D);holdAnim(Math.max(D+rEnd+300+els.length*60,1500+D+(rus.some(r=>r.res)?900:0))+400);const RL=rus[rus.length-1];if(RL&&RL.res)setTimeout(()=>{if(RL.res=='end'){popText('RUSH終了','dn');SFX.fail()}else if(RL.res=='super'){cutin('超RUSH突入!!','prem');SFX.jackpot();stars(70);coins(50);bigShake()}else{cutin('RUSH継続!!','gold');SFX.jackpot();coins(40)}},rEnd+D+350);const step=t=>{const el=t-t0;els.forEach((e,i)=>{const stop=rEnd+300+i*60;if(el<stop){e.textContent='+'+Math.floor(Math.random()*90+10);e.classList.add('spin')}else if(e.classList.contains('spin')){e.classList.remove('spin');e.textContent='+'+e.dataset.to;e.classList.add('landed')}});if(el<rEnd+300+els.length*60+20)requestAnimationFrame(step);else{busy=false;SFX.land()}};requestAnimationFrame(step)}}
+  const rstep=t=>{const el=t-t0;rs.forEach((r,j)=>{if(r.done)return;if(el<R0+(j+1)*gap){if(((el/70)|0)!=r.f){r.f=(el/70)|0;r.e.firstChild.textContent=pick2(names)}}else{r.done=true;r.e.classList.remove('spin');r.e.innerHTML=r.html;r.e.classList.add('landed');SFX.stop(r.L.r);if(r.L.r>=2)sparkleAt(r.e,r.L.r>=3?30:14);if(r.e.classList.contains('dup')&&r.e.querySelector('.dupb'))setTimeout(()=>{cutin(r.e.querySelector('.dupb').textContent.startsWith('トリプル')?'トリプル!!!':'ダブル!!','hot');SFX.jackpot()},150);else if(r.L.r>=3&&!rs.slice(0,j).some(x=>x.L.r>=3)){cutin('激レア学習!!','prem');SFX.jackpot()}}});if(rs.some(r=>!r.done))requestAnimationFrame(rstep)};if(rs.length)requestAnimationFrame(rstep);
+  setTimeout(()=>SFX.reel(),rEnd+D);holdAnim(Math.max(D+rEnd+GS+els.length*GI,celebDelay()+D+(rus.some(r=>r.res)?(FST?500:900):0))+(FST?150:400));const RL=rus[rus.length-1];if(RL&&RL.res)setTimeout(()=>{if(RL.res=='end'){popText('RUSH終了','dn');SFX.fail()}else if(RL.res=='super'){cutin('超RUSH突入!!','prem');SFX.jackpot();stars(70);coins(50);bigShake()}else{cutin('RUSH継続!!','gold');SFX.jackpot();coins(40)}},rEnd+D+350);const step=t=>{const el=t-t0;els.forEach((e,i)=>{const stop=rEnd+GS+i*GI;if(el<stop){e.textContent='+'+Math.floor(Math.random()*90+10);e.classList.add('spin')}else if(e.classList.contains('spin')){e.classList.remove('spin');e.textContent='+'+e.dataset.to;e.classList.add('landed')}});if(el<rEnd+GS+els.length*GI+20)requestAnimationFrame(step);else{busy=false;SFX.land()}};requestAnimationFrame(step)}}
 function pick2(a){return a[Math.floor(Math.random()*a.length)]||'？'}
 function drawChart(){const s=$('#chart svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
  const L=34,R=14,T0=14,B=24;const ds=S.hist.map(h=>h.dev);const lo=Math.floor(Math.min(38,...ds)/5)*5,hi=Math.ceil(Math.max(62,...ds)/5)*5;
