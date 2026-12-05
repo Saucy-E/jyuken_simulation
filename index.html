@@ -771,16 +771,16 @@ function lExp(st,k,act){const has=x=>act.includes(x);
 const lPoolC=new Map();
 function lPool(st,y,act){const key=y+'|'+act.join();let p=lPoolC.get(key);if(!p){p=LEARN.filter(L=>L.y0<=y&&y<=L.y1&&L.c.some(c=>['all','any','weak','strong'].includes(c.k)||lExp(st,c.k,act).length));lPoolC.set(key,p);if(lPoolC.size>400)lPoolC.clear()}return p}
 function lPick(p,W){W=W||LW;const tw=p.reduce((s,L)=>s+W[L.r],0);let u=rnd()*tw;for(const L of p){u-=W[L.r];if(u<0)return L}return p[p.length-1]}
-// RUSH：学期ごと4%（フリーズは0.5%）で突入。毎学期の終わりに継続判定（80%→60%→40%→20%、以降20%）。3回継続すると超RUSH
+// RUSH：学期ごと5%（フリーズは0.6%）で突入。毎学期の終わりに継続判定（80%→60%→40%→20%、以降20%）。3回継続すると超RUSH
 // 上位の伸び悩み：プレイヤーの偏差値が65を超えると、超えた分だけ伸びが鈍る（偏差値85で約-24%）
 const TOP_DAMP=.12;
-const P_RUSH=.04,P_FRZ=.005,RUSH_CP=[.8,.6,.4,.2],RUSH_SUP=3,LWR=[0,1,1,.4];
+const P_RUSH=.05,P_FRZ=.006,RUSH_CP=[.8,.6,.4,.2],RUSH_SUP=3,LWR=[0,1,1,.4];
 // 超RUSH：学習効果×1.6、激レアがかなり出やすい
 const LWS=[0,1,1.2,.9],rushM=c=>c>=RUSH_SUP?1.6:1.25,rushP=c=>RUSH_CP[Math.min(c,RUSH_CP.length-1)];
 // RUSHの出やすさ：直前の総合偏差値で補正（逆転要素）。偏差値30で×1.5、50で×1.0、70以上で×0.5。同級生は補正なし
 const RUSH_ADJ=.25,rushF=st=>st.zNow==null?1:clamp(1-RUSH_ADJ*st.zNow,.5,1.5);
 // RUSHから遠ざかるほど入りやすく：最後のRUSHが終わってから（またはプレイ開始から）1学期ごとに突入率+RUSH_DRY倍
-const RUSH_DRY=.015,dryF=st=>1+RUSH_DRY*(st.dry||0);
+const RUSH_DRY=.012,dryF=st=>1+RUSH_DRY*(st.dry||0);
 function rushPre(st){let fr=false,stt=false;const rf=rushF(st)*dryF(st);if(!st.rush){st.dry=(st.dry||0)+1;if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt){st.rush={cont:0};st.dry=0}}return{fr,stt}}
 function rushPost(st,info){const R=st.rush;if(!R)return null;const o={on:true,st:info.stt,fr:info.fr,cont:R.cont,m:rushM(R.cont),res:null,p:rushP(R.cont)};
  if(rnd()<o.p){R.cont++;o.res=R.cont==RUSH_SUP?'super':'cont'}else{st.rush=null;o.res='end'}o.next=st.rush?st.rush.cont:null;o.np=st.rush?rushP(st.rush.cont):null;return o}
