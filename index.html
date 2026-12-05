@@ -415,6 +415,15 @@ body.srush #dock{box-shadow:0 -8px 40px rgba(255,213,74,.9)}
 .howto b{color:#fff2c4}
 #home[hidden]{display:none}
 @media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}.hgrid .howto{order:-1}}
+.cutin.rushc{background:repeating-linear-gradient(-45deg,#ff2e88 0 18px,#ff9f1c 18px 36px,#ffd54a 36px 54px,#2fdc7e 54px 72px,#4da3ff 72px 90px,#b388ff 90px 108px);background-size:200% 100%;box-shadow:0 0 0 5px #fff,0 0 0 9px #ff2e88,0 0 70px #ffd54a,0 0 120px #ff2e88;animation:cut 1s cubic-bezier(.2,1,.3,1) forwards,rstripe .4s linear infinite;height:clamp(78px,17vw,118px)}
+.cutin.rushc span{font-size:clamp(38px,11vw,72px);color:#fff;-webkit-text-stroke:3px #1a1f5c}
+.cutin span em{font-style:normal;color:#ffe14d;margin-left:.2em;font-size:1.15em;display:inline-block;animation:empulse .25s ease-in-out 3}
+@keyframes rstripe{to{background-position:200% 0}}
+@keyframes empulse{50%{transform:scale(1.35)}}
+.rjudge{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:62;pointer-events:none;padding:10px 22px;border-radius:14px;background:rgba(20,6,40,.85);border:3px solid #ffd54a;box-shadow:0 0 30px rgba(255,213,74,.6);animation:rjp .3s ease-in-out infinite alternate}
+.rjudge span{font:400 clamp(24px,6vw,36px) "Dela Gothic One",sans-serif;color:#ffd54a;letter-spacing:.05em}
+@keyframes rjp{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.cutin.rushc,.rjudge{animation:none}.rjudge{display:none}}
 @media(max-width:600px){body.hasdock{padding-bottom:170px}.panel{background:transparent;border:0;box-shadow:none}}
 </style>
 </head>
@@ -762,18 +771,19 @@ function lExp(st,k,act){const has=x=>act.includes(x);
 const lPoolC=new Map();
 function lPool(st,y,act){const key=y+'|'+act.join();let p=lPoolC.get(key);if(!p){p=LEARN.filter(L=>L.y0<=y&&y<=L.y1&&L.c.some(c=>['all','any','weak','strong'].includes(c.k)||lExp(st,c.k,act).length));lPoolC.set(key,p);if(lPoolC.size>400)lPoolC.clear()}return p}
 function lPick(p,W){W=W||LW;const tw=p.reduce((s,L)=>s+W[L.r],0);let u=rnd()*tw;for(const L of p){u-=W[L.r];if(u<0)return L}return p[p.length-1]}
-// RUSH：完全ランダムで突入（学期ごと4%、フリーズは0.5%）。3学期1セット、セット終了ごとに50%で継続。継続2回目からは超RUSH
+// RUSH：学期ごと4%（フリーズは0.5%）で突入。毎学期の終わりに継続判定（80%→60%→40%→20%、以降20%）。3回継続すると超RUSH
 // 上位の伸び悩み：プレイヤーの偏差値が65を超えると、超えた分だけ伸びが鈍る（偏差値85で約-24%）
 const TOP_DAMP=.12;
-const P_RUSH=.04,P_FRZ=.005,RUSH_SET=3,RUSH_CONT=.5,LWR=[0,1,1,.4];
-const rushM=c=>c>=2?1.45:1.25;
+const P_RUSH=.04,P_FRZ=.005,RUSH_CP=[.8,.6,.4,.2],RUSH_SUP=3,LWR=[0,1,1,.4];
+// 超RUSH：学習効果×1.6、激レアがかなり出やすい
+const LWS=[0,1,1.2,.9],rushM=c=>c>=RUSH_SUP?1.6:1.25,rushP=c=>RUSH_CP[Math.min(c,RUSH_CP.length-1)];
 // RUSHの出やすさ：直前の総合偏差値で補正（逆転要素）。偏差値30で×1.5、50で×1.0、70以上で×0.5。同級生は補正なし
 const RUSH_ADJ=.25,rushF=st=>st.zNow==null?1:clamp(1-RUSH_ADJ*st.zNow,.5,1.5);
 // RUSHから遠ざかるほど入りやすく：最後のRUSHが終わってから（またはプレイ開始から）1学期ごとに突入率+RUSH_DRY倍
 const RUSH_DRY=.015,dryF=st=>1+RUSH_DRY*(st.dry||0);
-function rushPre(st){let fr=false,stt=false;const rf=rushF(st)*dryF(st);if(!st.rush){st.dry=(st.dry||0)+1;if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt){st.rush={left:RUSH_SET,cont:0};st.dry=0}}return{fr,stt}}
-function rushPost(st,info){const R=st.rush;if(!R)return null;const o={on:true,st:info.stt,fr:info.fr,cont:R.cont,m:rushM(R.cont),res:null};R.left--;
- if(R.left<=0){if(rnd()<RUSH_CONT){R.cont++;R.left=RUSH_SET;o.res=R.cont>=2&&R.cont==2?'super':'cont'}else{st.rush=null;o.res='end'}}o.left=st.rush?st.rush.left:0;o.next=st.rush?st.rush.cont:null;return o}
+function rushPre(st){let fr=false,stt=false;const rf=rushF(st)*dryF(st);if(!st.rush){st.dry=(st.dry||0)+1;if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt){st.rush={cont:0};st.dry=0}}return{fr,stt}}
+function rushPost(st,info){const R=st.rush;if(!R)return null;const o={on:true,st:info.stt,fr:info.fr,cont:R.cont,m:rushM(R.cont),res:null,p:rushP(R.cont)};
+ if(rnd()<o.p){R.cont++;o.res=R.cont==RUSH_SUP?'super':'cont'}else{st.rush=null;o.res='end'}o.next=st.rush?st.rush.cont:null;o.np=st.rush?rushP(st.rush.cont):null;return o}
 const DUPM=[0,1,2.4,4.5],NREEL=3,P_DUP_ASSIST=.0085;
 
 // 成長期：12年間（36学期）の伸びの合計はどの型・どの時期でも同じで、伸びる時期だけが違う。成長期は平均より速く、それ以外はやや遅い
@@ -821,7 +831,7 @@ function roll(st,T){const y=T/3|0;trans(st,y);const g={},aw=[],evs=[];let u=rnd(
   base[k]=Math.max(0,Math.round(3.2*muAt(effL(st,k))*(1+.25*nrm())*mul[k]));g[k]=base[k]}
  // 学習スロット：リールごとに学習内容を引き、寄与する教科ごとに上昇幅の中から素質に応じて値を決める
  const ri=rushPre(st),rm=st.rush?rushM(st.rush.cont):1;
- const pool=lPool(st,y,ks),rl=[];for(let i=0;i<NREEL;i++)rl.push(lPick(pool,st.rush?LWR:LW));
+ const pool=lPool(st,y,ks),rl=[];for(let i=0;i<NREEL;i++)rl.push(lPick(pool,st.rush?(st.rush.cont>=RUSH_SUP?LWS:LWR):LW));
  if(ri.fr){const top=Math.max(...pool.map(L=>L.r));rl[0]=lPick(pool.filter(L=>L.r==top))}
  // ダブルのアシスト：3つとも違うとき、まれに3つ目を1つ目か2つ目に揃える（学習の種類が増えてもダブルの頻度を保つ。激レアは対象外）
  if(rl[0]!==rl[1]&&rl[2]!==rl[0]&&rl[2]!==rl[1]&&rnd()<P_DUP_ASSIST){const c=[rl[0],rl[1]].filter(x=>x.r<3);if(c.length)rl[2]=pick(c)}
@@ -901,6 +911,8 @@ const SFX={
  stop:r=>{tone(r>=3?1047:r>=2?880:660,0,.08,'square',.07);if(r>=2)[1319,1760,2349].slice(0,r).forEach((f,i)=>tone(f,.06+i*.06,.18,'triangle',.08))},
  rush:()=>{for(let i=0;i<4;i++){tone(520,i*.22,.2,'sawtooth',.06,1250)}[1047,1319,1568,2093].forEach((f,i)=>tone(f,.9+i*.07,.3,'square',.07))},
  freeze:()=>{tone(70,0,1.1,'sawtooth',.09,45);tone(140,.1,1,'square',.03,90)},
+ drum:f=>{const n=f?6:14;for(let i=0;i<n;i++)tone(220+i*35,i*(f?.04:.045),.035,'square',.05)},
+ rushc:n=>{const a=[523,659,784,1047,1319,1568,2093,2637];a.slice(0,Math.min(a.length,3+n)).forEach((f,i)=>tone(f,i*.06,.22,'square',.07));[1047,1319,1568].forEach(f=>tone(f,.06*(3+n)+.05,.5,'triangle',.08))},
  spinL:()=>{for(let i=0;i<14;i++)tone(900+((i*211)%500),i*.06,.025,'square',.025)},
  rankup:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.35,'square',.06));[1568,2093,2637].forEach((f,i)=>tone(f,.4+i*.05,.3,'sine',.07))},
  combo:()=>[880,1175,1568].forEach((f,i)=>tone(f,i*.06,.18,'triangle',.08)),
@@ -932,6 +944,11 @@ function fxLoop(){const ctx=FX.ctx,d=devicePixelRatio||1;ctx.setTransform(d,0,0,
 function sparkleAt(el,n){if(!el||reduce)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;confetti(n||16,{x:r.left+r.width/2,y:r.top+r.height/2,spread:6.28,v:5,life:38,cols:['#ffe14d','#ffffff','#ffb4a3','#ff5c93']})}
 let popT=null;
 function popText(t,cls){const p=$('#pop');p.innerHTML=`${cls&&cls!='dn'?'<div class="rays"></div>':''}<div class="pp ${cls||''}">${t}</div>`;clearTimeout(popT);popT=setTimeout(()=>p.innerHTML='',1600)}
+// RUSHの継続判定の演出：ドラムロール→継続なら連数つきの派手なカットイン
+function rushFx(R,fast){if(R.res=='end'){SFX.drum(fast);setTimeout(()=>{popText(`RUSH終了…<span class="rkl">${R.cont+1}学期つづいた</span>`,'dn');SFX.fail()},fast?250:650);return}
+ const wait=fast?250:650;SFX.drum(fast);const jd=document.createElement('div');jd.className='rjudge';jd.innerHTML=`<span>継続判定 ${Math.round(R.p*100)}%</span>`;document.body.appendChild(jd);setTimeout(()=>jd.remove(),wait);
+ setTimeout(()=>{const n=R.next;if(R.res=='super'){flash('rgba(255,213,74,.75)');cutin('超RUSH突入!!','prem');SFX.jackpot();SFX.rushc(6);stars(110);coins(90);confetti(220,{rain:true});bigShake();buzz([80,40,80,40,200]);toast(`<b>超RUSH</b>　学習効果×1.6・激レア大幅UP・次の継続率 <b>${Math.round(R.np*100)}%</b>`,'hot')}
+  else{flash('rgba(255,46,136,.55)');cutin(`RUSH継続!! <em>${n}連</em>`,'rushc');SFX.rushc(n);stars(50+n*15);coins(40+n*10);confetti(120);bigShake();buzz([50,30,90]);toast(`<b>${n}連</b> 継続!!　次の継続率 <b>${Math.round(R.np*100)}%</b>`,'hot')}},wait)}
 function cutin(t,cls){if(!document.body)return;const d=document.createElement('div');d.className='cutin '+(cls||'');d.innerHTML=`<span>${t}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 function coins(n,x,y){confetti(n,{coin:true,x,y,spread:2.2,v:13,life:110})}
 function stars(n){confetti(n,{star:true,spread:6.28,v:12,life:70,cols:['#ffe14d','#ffffff','#ff5c93','#7f95ff','#4fd18b']})}
@@ -1052,7 +1069,7 @@ const ACH=[
  {id:'zassou',n:'雑草魂',d:'最初の素質がすべて2以下で国公立大に合格する',f:g=>g.passN&&APT.every(a=>S.ap0[a.k]<=2)},
  {id:'comeback',n:'大逆転',d:'総合偏差値40以下から、高3で60以上まで巻き返す',f:g=>g.minDev<=40&&g.finDev>=60},
  {id:'rush',n:'RUSH突入',d:'RUSHに突入する',f:g=>g.rushN>0},
- {id:'srush',n:'超RUSH',d:'1プレイでRUSHを2回継続させて超RUSHに入る',f:g=>g.superR},
+ {id:'srush',n:'超RUSH',d:'RUSHを3回続けて継続させ、超RUSHに入る',f:g=>g.superR},
  {id:'freeze',n:'フリーズ',d:'フリーズ（プレミアRUSH）を引く',f:g=>g.frz},
  {id:'triple',n:'トリプル',d:'学習スロットで同じ学習を3つ揃える',f:g=>g.triple},
  {id:'gekirare',n:'激レアハンター',d:'1プレイで激レア学習を3回引く',f:g=>g.g3>=3},
@@ -1163,10 +1180,10 @@ const rushRate=()=>S.rush?'':`・次のRUSH突入率 ${f1((P_RUSH+P_FRZ)*rushF(S
 function slotHTML(es){const hs=es.filter(h=>h.rl);
  if(!hs.length)return`<section class="slotbox"><h2>学習スロット <small>リールに止まった学習で教科が伸びる${rushRate()}</small></h2><div class="reels">${[0,1,2].map(()=>`<div class="reel idle"><b class="ln">？</b><span class="lc">PUSHで回す</span></div>`).join('')}</div></section>`;
  const multi=hs.length>1,rh=[...hs].reverse().find(h=>h.rush),R=rh&&rh.rush;
- const rbar=R?`<div class="rushbar${R.cont>=2?' sup':''}"><b>${R.cont>=2?'超RUSH':'RUSH'}</b><span>学習効果×${R.m}・レア出現率UP${R.cont?`・継続${R.cont}回`:''}</span><em>${R.res=='end'?'RUSH終了':R.res=='super'?'超RUSHへ!!':R.res=='cont'?'RUSH継続!!':`残り${R.left}学期`}</em></div>`:'';
- return`<section class="slotbox${multi?' multi':''}${R&&R.res!='end'?' rush':''}${R&&R.cont>=2&&R.res!='end'?' sup':''}"><h2>学習スロット <small>${multi?`${tlabel(hs[0].T)}〜${TN[hs[hs.length-1].tm]}`:tlabel(hs[0].T)}${rushRate()}</small></h2>${rbar}${hs.map(h=>{const by=new Map(h.lg.map(e=>[e.i,e])),done=new Set();
+ const rbar=R?`<div class="rushbar${R.cont>=RUSH_SUP?' sup':''}"><b>${R.cont>=RUSH_SUP?'超RUSH':'RUSH'}</b><span>学習効果×${R.m}・${R.cont>=RUSH_SUP?'激レア大幅UP':'レア出現率UP'}</span><em>${R.res=='end'?`RUSH終了（${R.cont+1}学期）`:R.res=='super'?'超RUSHへ!!':`${R.next}連 継続!!・次の継続率${Math.round(R.np*100)}%`}</em></div>`:'';
+ return`<section class="slotbox${multi?' multi':''}${R&&R.res!='end'?' rush':''}${R&&R.cont>=RUSH_SUP&&R.res!='end'?' sup':''}"><h2>学習スロット <small>${multi?`${tlabel(hs[0].T)}〜${TN[hs[hs.length-1].tm]}`:tlabel(hs[0].T)}${rushRate()}</small></h2>${rbar}${hs.map(h=>{const by=new Map(h.lg.map(e=>[e.i,e])),done=new Set();
   const bv=Object.values(h.bg||{});const bl=bv.length?`授業で各教科 +${rng(bv)}`:'';
-  return`${multi?`<div class="rlab">${TN[h.tm]}${h.rush?` <span class="rl-r">${h.rush.cont>=2?'超RUSH':'RUSH'}</span>`:''}</div>`:''}<div class="reels">${h.rl.map(li=>{const L=LEARN[li],e=by.get(li),first=!done.has(li);done.add(li);
+  return`${multi?`<div class="rlab">${TN[h.tm]}${h.rush?` <span class="rl-r">${h.rush.cont>=RUSH_SUP?'超RUSH':'RUSH'}</span>`:''}</div>`:''}<div class="reels">${h.rl.map(li=>{const L=LEARN[li],e=by.get(li),first=!done.has(li);done.add(li);
    return`<div class="reel r${L.r}${e.n>1?' dup':''}" data-li="${li}" title="${esc(L.n)}：${esc(lspec(L))}">${L.r>1?`<i class="rar">${LRN[L.r]}</i>`:''}${e.n>1&&first?`<i class="dupb">${e.n==2?'ダブル':'トリプル'} ×${DUPM[e.n]}</i>`:''}<b class="ln">${esc(L.n)}</b><span class="lc">${first?esc(lsum(e.g)):'↑ まとめて加算'}</span></div>`}).join('')}</div>${multi?'':`<p class="rbase">${bl}・リールの学習ぶんが上乗せされる</p>`}`}).join('')}</section>`}
 function sheetHTML(h){const keys=Object.keys(S.vals).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
  const grp=[];for(const k of keys){if(k=='m2'&&grp.some(x=>x.ks[0]=='m1'))continue;grp.push({ks:k=='m1'&&keys.includes('m2')?['m1','m2']:[k],n:k=='m1'||k=='m2'?'数学':nm(k)})}
@@ -1177,7 +1194,7 @@ function sheetHTML(h){const keys=Object.keys(S.vals).sort((a,b)=>{const ia=ORDER
  `<div class="legend"><span>ランク（偏差値）</span>${RK.map(([r,v])=>`<span><span class="rk r${r}">${r}</span>${v>0?v+'〜':'38未満'}</span>`).join('')}<span>伸びは同学年の同じ時期の伸びと、学力は同学年の累計と比べた偏差値</span></div>`}
 const misHTML=()=>{const m=misOf();return m?`<div class="mis"><span>今回のミッション</span><b>${esc(m.n)}</b></div>`:''};
 function recHTML(){const r=ls.get('jk-rec',{}),got=ls.get('jk-ach',{});const nx=ACH.find(a=>!got[a.id]);return r.plays?`<div class="ev rec"><span class="k">これまでの記録（通算${r.plays}回・合格${r.pass||0}回・ミッション達成${r.mis||0}回）</span>${r.best?`<span class="et">自己ベスト ${urkBadge(r.best.dev)} ${esc(r.best.name)}</span>`:'<span class="et">まだ合格した大学はない</span>'}${nx?`<small>次の実績：${esc(nx.n)}（${esc(nx.d)}）</small>`:''}</div>`:''}
-function evHTML(es){if(!es.length)return`${recHTML()}<div class="ev"><span class="et">入学式</span><small>ランドセルを背負って12年間のスタート。1年は3学期。ボタンを1回押すごとに1学期が過ぎる。各教科は授業で少しずつ伸び、さらに学習スロットの3つのリールに止まった学習（百マス計算、読書、英単語帳など）が、関係する教科を素質に応じた幅で伸ばす。同じ学習が2つ揃うと×2.4、3つで×4.5。まれにRUSHに突入し（偏差値が低いほど、RUSHから遠ざかっているほど突入しやすい）、学習効果とレア出現率が上がる（3学期ごとに50%で継続、2回継続で超RUSH）。</small></div>`;
+function evHTML(es){if(!es.length)return`${recHTML()}<div class="ev"><span class="et">入学式</span><small>ランドセルを背負って12年間のスタート。1年は3学期。ボタンを1回押すごとに1学期が過ぎる。各教科は授業で少しずつ伸び、さらに学習スロットの3つのリールに止まった学習（百マス計算、読書、英単語帳など）が、関係する教科を素質に応じた幅で伸ばす。同じ学習が2つ揃うと×2.4、3つで×4.5。まれにRUSHに突入し（偏差値が低いほど、RUSHから遠ざかっているほど突入しやすい）、学習効果とレア出現率が上がる（毎学期80%→60%→40%→20%で継続判定、3回継続で超RUSH）。</small></div>`;
  const multi=es.length>1;let o=`<div class="tcs">${es.map(h=>`<span class="tc c${h.tc}">${multi?TN[h.tm]+' ':'今学期の調子 '}${TC[h.tc].n}${TC[h.tc].m!=1?'（×'+TC[h.tc].m+'）':''}</span>`).join('')}</div>`;const base=o;
  for(const h of es){const tl=multi?tlabel(h.T)+'・':'';
   if(h.ch)o+=`<div class="ev ${h.ch.g?'pos':'neg'}"><span class="k">${tl}選択イベント：「${esc(h.ch.a)}」を選んだ</span><span class="et">${esc(h.ch.t)}</span><small>${esc(h.ch.q)}</small></div>`;
@@ -1301,7 +1318,7 @@ ${achHTML()}</div></section>
   <details><summary>学力の伸び方（学習スロット）</summary><ul>
    <li>毎学期、3つのリールに<b>学習内容</b>（百マス計算・読書・英単語帳など約190種）が止まり、関係する教科が伸びる。どれだけ伸びるかは<b>素質</b>しだい。授業でも全教科が少しずつ伸びる。</li>
    <li>同じ学習が2つ揃うと<b>ダブル</b>（×2.4）、3つで<b>トリプル</b>（×4.5）。<b>レア</b>・<b>激レア</b>の学習は伸びが大きい。</li>
-   <li>まれに<b>RUSH</b>に突入し、3学期のあいだ学習効果とレアの出やすさが上がる。50%で継続し、2回続くと<b>超RUSH</b>。偏差値が低いときほど、RUSHから遠ざかっているほど入りやすい（それでも1回も入らない回もある）。</li></ul></details>
+   <li>まれに<b>RUSH</b>に突入し、学習効果とレアの出やすさが上がる。毎学期の終わりに継続判定があり、継続率は80%→60%→40%→20%（以降20%）。3回続けて継続すると<b>超RUSH</b>（学習効果×1.6、激レアが出やすい）。偏差値が低いときほど、RUSHから遠ざかっているほど入りやすい（それでも1回も入らない回もある）。</li></ul></details>
   <details><summary>素質・成長期・出来事</summary><ul>
    <li><b>素質</b>は言語理解・数的処理・論理的思考・記憶力・集中力の5つ（1〜5）。最初はヒミツで、終わると公開される。</li>
    <li><b>成長期</b>は5つの型があり、伸びる時期が違う（12年間の伸びの合計はどの型も同じ）。</li>
@@ -1318,7 +1335,7 @@ function render(anim){const hb=$('#home');if(hb)hb.hidden=VIEW=='home';document.
  if(VIEW=='home'){const d=$('#dock');if(d){d.innerHTML='';d.hidden=true;document.body.classList.remove('hasdock')}$('#app').innerHTML=homeView();return}
  renderGame(anim)}
 function goHome(){if(S&&S.auto){S.auto=null;clearTimeout(autoTimer)}VIEW='home';render();window.scrollTo({top:0})}
-function renderGame(anim){const p=S.phase;if(S.mis==null&&S.ap0)S.mis=pickMis(S);document.body.classList.toggle('rushing',!!S.rush&&p=='year');document.body.classList.toggle('srush',!!S.rush&&S.rush.cont>=2&&p=='year');queueMicrotask(()=>{const d=$('#dock');if(d){d.innerHTML=dockHTML();d.hidden=!d.innerHTML;document.body.classList.toggle('hasdock',!d.hidden)}});setTimeout(()=>{if(S.phase=='end'&&S.newAch&&!S.achToasted&&!reduce){if(S.misOk)setTimeout(()=>{cutin('ミッション達成!!','gold');SFX.jackpot();coins(40)},500);if(S.newBest)setTimeout(()=>{toast(`自己ベスト更新　<b>合格ランク ${urank(S.runBest)}</b>`,'best');SFX.combo();stars(30)},S.misOk?1600:500)}if(S.phase=='end'&&S.newAch&&!S.achToasted){S.achToasted=true;S.newAch.forEach((id,i)=>setTimeout(()=>{const a=ACH.find(x=>x.id==id);toast(`実績解除　<b>${esc(a.n)}</b>`,'ach');SFX.trophy();confetti(40)},900+i*700))}},0);$('#track').style.gridTemplateColumns=`repeat(${S.ronin?13:12},minmax(0,1fr))`;$('#track').innerHTML=trackHTML();$('#hud').innerHTML=hudHTML();if(anim)animHud();else hudPrev=S.hist.length?{dev:last().dev,rank:last().rank}:null;
+function renderGame(anim){const p=S.phase;if(S.mis==null&&S.ap0)S.mis=pickMis(S);document.body.classList.toggle('rushing',!!S.rush&&p=='year');document.body.classList.toggle('srush',!!S.rush&&S.rush.cont>=RUSH_SUP&&p=='year');queueMicrotask(()=>{const d=$('#dock');if(d){d.innerHTML=dockHTML();d.hidden=!d.innerHTML;document.body.classList.toggle('hasdock',!d.hidden)}});setTimeout(()=>{if(S.phase=='end'&&S.newAch&&!S.achToasted&&!reduce){if(S.misOk)setTimeout(()=>{cutin('ミッション達成!!','gold');SFX.jackpot();coins(40)},500);if(S.newBest)setTimeout(()=>{toast(`自己ベスト更新　<b>合格ランク ${urank(S.runBest)}</b>`,'best');SFX.combo();stars(30)},S.misOk?1600:500)}if(S.phase=='end'&&S.newAch&&!S.achToasted){S.achToasted=true;S.newAch.forEach((id,i)=>setTimeout(()=>{const a=ACH.find(x=>x.id==id);toast(`実績解除　<b>${esc(a.n)}</b>`,'ach');SFX.trophy();confetti(40)},900+i*700))}},0);$('#track').style.gridTemplateColumns=`repeat(${S.ronin?13:12},minmax(0,1fr))`;$('#track').innerHTML=trackHTML();$('#hud').innerHTML=hudHTML();if(anim)animHud();else hudPrev=S.hist.length?{dev:last().dev,rank:last().rank}:null;
  let v;
  if(!DB&&['choose','kyotsu','shiritsu','kokkou','enroll','end'].includes(p))v='<section class="box"><h2>読込中</h2><div class="in"><p>大学データを読み込み中…（<span id="dbp">0</span> KB）</p></div></section>';
  else v=p=='setup'?setupView():p=='year'?yearView():p=='mid'?midView():p=='select'?selectView():p=='choose'?chooseView():p=='enroll'?enrollView():p=='end'?endView():examView();
@@ -1330,7 +1347,7 @@ function renderGame(anim){const p=S.phase;if(S.mis==null&&S.ap0)S.mis=pickMis(S)
   const names=LEARN.filter(L=>L.y0<=(S.hist.length-1)/3&&(S.hist.length-1)/3<=L.y1+1).map(L=>L.n);
   rs.forEach(r=>{r.e.classList.add('spin');r.e.innerHTML=`<b class="ln">${esc(pick2(names))}</b>`});if(rs.length)SFX.spinL();
   const rstep=t=>{const el=t-t0;rs.forEach((r,j)=>{if(r.done)return;if(el<R0+(j+1)*gap){if(((el/70)|0)!=r.f){r.f=(el/70)|0;r.e.firstChild.textContent=pick2(names)}}else{r.done=true;r.e.classList.remove('spin');r.e.innerHTML=r.html;r.e.classList.add('landed');SFX.stop(r.L.r);if(r.L.r>=2)sparkleAt(r.e,r.L.r>=3?30:14);if(r.e.classList.contains('dup')&&r.e.querySelector('.dupb'))setTimeout(()=>{cutin(r.e.querySelector('.dupb').textContent.startsWith('トリプル')?'トリプル!!!':'ダブル!!','hot');SFX.jackpot()},150);else if(r.L.r>=3&&!rs.slice(0,j).some(x=>x.L.r>=3)){cutin('激レア学習!!','prem');SFX.jackpot()}}});if(rs.some(r=>!r.done))requestAnimationFrame(rstep)};if(rs.length)requestAnimationFrame(rstep);
-  setTimeout(()=>SFX.reel(),rEnd+D);holdAnim(Math.max(D+rEnd+GS+els.length*GI,celebDelay()+D+(rus.some(r=>r.res)?(FST?500:900):0))+(FST?150:400));const RL=rus[rus.length-1];if(RL&&RL.res)setTimeout(()=>{if(RL.res=='end'){popText('RUSH終了','dn');SFX.fail()}else if(RL.res=='super'){cutin('超RUSH突入!!','prem');SFX.jackpot();stars(70);coins(50);bigShake()}else{cutin('RUSH継続!!','gold');SFX.jackpot();coins(40)}},rEnd+D+350);const step=t=>{const el=t-t0;els.forEach((e,i)=>{const stop=rEnd+GS+i*GI;if(el<stop){e.textContent='+'+Math.floor(Math.random()*90+10);e.classList.add('spin')}else if(e.classList.contains('spin')){e.classList.remove('spin');e.textContent='+'+e.dataset.to;e.classList.add('landed')}});if(el<rEnd+GS+els.length*GI+20)requestAnimationFrame(step);else{busy=false;SFX.land()}};requestAnimationFrame(step)}}
+  setTimeout(()=>SFX.reel(),rEnd+D);holdAnim(Math.max(D+rEnd+GS+els.length*GI,celebDelay()+D+(rus.some(r=>r.res)?(FST?900:1700):0))+(FST?150:400));const RL=rus[rus.length-1];if(RL&&RL.res)setTimeout(()=>rushFx(RL,FST),rEnd+D+350);const step=t=>{const el=t-t0;els.forEach((e,i)=>{const stop=rEnd+GS+i*GI;if(el<stop){e.textContent='+'+Math.floor(Math.random()*90+10);e.classList.add('spin')}else if(e.classList.contains('spin')){e.classList.remove('spin');e.textContent='+'+e.dataset.to;e.classList.add('landed')}});if(el<rEnd+GS+els.length*GI+20)requestAnimationFrame(step);else{busy=false;SFX.land()}};requestAnimationFrame(step)}}
 function pick2(a){return a[Math.floor(Math.random()*a.length)]||'？'}
 function drawChart(){const s=$('#chart svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
  const L=34,R=14,T0=14,B=24;const ds=S.hist.map(h=>h.dev);const lo=Math.floor(Math.min(38,...ds)/5)*5,hi=Math.ceil(Math.max(62,...ds)/5)*5;
