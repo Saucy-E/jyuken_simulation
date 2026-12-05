@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12年目の合格発表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game, lively but orderly like a printed school form
+   IDEA the 模試成績個票 and 通知表: one blue ink on white paper, red 合否 stamps
+   PICTURE a sticky blue score bar (偏差値・順位・12-year track) over the live 成績表 rows rolling up each year
+   COLOUR ultramarine field #2236a8, white paper, vermilion stamp red #e0412b
+   TYPE Dela Gothic One for numbers and titles + BIZ UDPGothic for the form text
+   LAYOUT sticky score bar on top at every width; laptop: 成績表 left, events + button + chart right; phone: one screen of bar, 成績表, events, button */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f2c);--ink:light-dark(#141a3a,#e9ecff);--band:light-dark(#2236a8,#16206e);--blue:light-dark(#2236a8,#9fb0ff);--pale:light-dark(#eef1fd,#141a46);--rule:light-dark(#c9d0f0,#2c3678);--red:light-dark(#e0412b,#ff6f55);--muted:light-dark(#555d8c,#a6aed8);--card:light-dark(#ffffff,#10153a)}
+:root{--rS:light-dark(#d4145a,#ff5c93);--rA:light-dark(#e26a00,#ffa24d);--rB:light-dark(#1d9451,#4fd18b);--rC:light-dark(#2236a8,#7f95ff);--rD:light-dark(#6f7899,#8a93b8);--rE:light-dark(#8c92a8,#5f6582)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:12px max(3vw,14px) 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.top h1{font:400 clamp(20px,2.6vw,30px)/1.05 "Dela Gothic One",sans-serif;letter-spacing:-.02em;margin:0}
+.snd{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:700 14px "BIZ UDPGothic",sans-serif;cursor:pointer;white-space:nowrap}
+.snd svg{width:18px;height:18px}
+.snd:focus-visible{outline:3px solid #ffb4a3;outline-offset:2px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.hud div{border-left:2px solid rgba(255,255,255,.45);padding-left:8px;line-height:1.15;white-space:nowrap}
+.hud span{display:block;font-size:13px;color:#d4daff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud b{font:400 clamp(20px,3vw,30px)/1.1 "Dela Gothic One",sans-serif;white-space:nowrap}
+.hud i{font-style:normal;font-size:13px;margin-left:4px;white-space:nowrap}
+.hud .up{color:#b9f5c8}.hud .dn{color:#ffb4a3}
+.track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:10px}
+.cell{position:relative;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:3px 2px 4px;text-align:center;overflow:hidden;line-height:1.2}
+.cell b{display:block;font-size:13px;font-weight:700;position:relative}
+.cell .v{display:block;font:400 15px/1.2 "Dela Gothic One",sans-serif;position:relative}
+.cell .gr{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.16)}
+.cell.done{background:#fff;color:#2236a8;border-color:#fff}
+.cell.done .gr{background:rgba(34,54,168,.12)}
+.cell.now{outline:2.5px solid #ff8a70;outline-offset:1px}
+.pips{display:flex;gap:2px;justify-content:center;margin-top:3px;position:relative}
+.pips i{width:28%;max-width:11px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.pips i.on{background:#fff}
+.cell.done .pips i{background:#c9d0f0}
+.cell.done .pips i.on{background:#2236a8}
+main{padding:16px max(3vw,14px) 24px}
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.sheet,.panel,.box{background:var(--card);border:1.5px solid var(--blue);border-radius:10px}
+.sheet h2,.box h2{margin:0;padding:8px 12px;border-bottom:1.5px solid var(--blue);font-size:16px;color:var(--blue);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sheet h2 small,.box h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:7.2em 2.4em 5.4em minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--rule)}
+.rk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font:400 13px/1 "Dela Gothic One",sans-serif;color:#fff;flex:none}
+.rS{background:var(--rS)}.rA{background:var(--rA)}.rB{background:var(--rB)}.rC{background:var(--rC)}.rD{background:var(--rD)}.rE{background:var(--rE)}
+.gr2,.dv{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.gain.tS{color:var(--rS)}.gain.tA{color:var(--rA)}.gain.tB{color:var(--rB)}.gain.tC{color:var(--rC)}.gain.tD{color:var(--rD)}.gain.tE{color:var(--rE)}
+.meter i.bS{background:var(--rS)}.meter i.bA{background:var(--rA)}.meter i.bB{background:var(--rB)}.meter i.bC{background:var(--rC)}.meter i.bD{background:var(--rD)}.meter i.bE{background:var(--rE)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
+.legend>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend>span:last-child{white-space:normal}
+.row.hdr{padding-block:4px;font-size:13px;color:var(--muted)}
+.hud span span{display:inline}
+@media(max-width:900px){.cell .v{font-size:13px;letter-spacing:-.03em}}
+.hud .rk{display:inline-grid;margin-left:5px;vertical-align:4px;box-shadow:0 0 0 1.5px #fff}
+.cell.done{border-bottom-width:4px}
+.cell.cS{border-bottom-color:var(--rS)}.cell.cA{border-bottom-color:var(--rA)}.cell.cB{border-bottom-color:var(--rB)}.cell.cC{border-bottom-color:var(--rC)}.cell.cD{border-bottom-color:var(--rD)}.cell.cE{border-bottom-color:var(--rE)}
+.row .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.good .n{color:var(--blue)}
+.tag{font-size:13px;border-radius:4px;padding:0 4px;white-space:nowrap}
+.tag.good{background:var(--pale);color:var(--blue)}
+.tag.bad{color:var(--muted)}
+.gain{font:400 16px "Dela Gothic One",sans-serif;color:var(--blue);text-align:right;white-space:nowrap}
+.gain.aw{text-decoration:underline wavy;text-underline-offset:3px}
+.meter{height:11px;background:var(--pale);border-radius:6px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:6px}
+.meter::after{content:"";position:absolute;left:45.45%;top:0;bottom:0;width:1.5px;background:var(--rule)}
+.dv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.panel{padding:14px;display:grid;gap:12px}
+.evs{display:grid;gap:8px}
+.tcs{display:flex;flex-wrap:wrap;gap:6px}
+.tc{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--pale);color:var(--muted);white-space:nowrap}
+.tc.c0{background:var(--rS);color:#fff}.tc.c1{background:color-mix(in srgb,var(--rB) 18%,var(--card));color:var(--rB)}.tc.c3{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}.tc.c4{background:var(--red);color:#fff}
+
+.ev{background:var(--pale);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.4}
+.ev .k{display:block;font-size:13px;color:var(--muted)}
+.ev .et{font-weight:700}
+.ev small{display:block;font-size:13px}
+.ev.pos .et{color:var(--blue)}
+.ev.neg{background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.ev.neg .et{color:var(--red)}
+.btn{font:700 17px "BIZ UDPGothic",sans-serif;min-height:52px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer;width:100%}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.lnk:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hbtn{display:flex;gap:8px;align-items:center}
+.snd[hidden]{display:none}
+#astop{background:#fff;color:#2236a8;border-color:#fff}
+.ach{border-top:1.5px solid var(--rule);padding-top:8px}
+.ach summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+.ach ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.ach li{display:grid;font-size:14px;color:var(--muted)}
+.ach li.on{color:var(--ink)}
+.ach li small{font-size:13px;color:var(--muted)}
+.ev.pos .et+small{display:block}
+.ow{display:grid;gap:4px}
+.aoc{justify-self:start;margin-left:8px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:61;pointer-events:none;text-align:center;width:max-content;max-width:94vw}
+.pp{font:400 clamp(36px,9vw,68px)/1.1 "Dela Gothic One",sans-serif;color:#fff;letter-spacing:-.02em;text-shadow:0 4px 0 #2236a8,0 0 28px rgba(34,54,168,.6);animation:ppin 1.4s cubic-bezier(.2,1.4,.4,1) forwards}
+.pp.up{color:#ffe14d;text-shadow:0 5px 0 #d4145a,0 0 30px rgba(255,225,77,.9)}
+.pp.aw{color:#fff;text-shadow:0 5px 0 #e0412b,0 0 34px #ffb02e}
+.pp.pass{color:#ff4d79;text-shadow:0 5px 0 #fff,0 0 34px rgba(255,120,160,.9)}
+.pp.dn{color:#fff;font-size:clamp(26px,6vw,40px);text-shadow:none;background:rgba(20,26,58,.82);padding:.2em .7em;border-radius:16px}
+.rkl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px;font-size:.7em}
+.rk2{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:10px;color:#fff;text-shadow:none}
+@keyframes ppin{0%{transform:scale(.2) rotate(-10deg);opacity:0}14%{transform:scale(1.18) rotate(3deg);opacity:1}26%{transform:scale(1) rotate(0)}78%{transform:scale(1);opacity:1}100%{transform:translateY(-40px) scale(.96);opacity:0}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:62;display:grid;gap:6px;pointer-events:none;width:min(420px,calc(100vw - 20px))}
+.toast{background:#141a3a;color:#fff;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);border-left:5px solid #7f95ff;animation:tin .35s cubic-bezier(.2,1.5,.4,1),tout .45s ease-in 2.5s forwards}
+.toast b{color:#ffe14d}.toast small{color:#c9d0f0}
+.toast.best{border-left-color:#4fd18b}.toast.hot{border-left-color:#ff6f55}.toast.year{border-left-color:#ffe14d}.toast.ach{border-left-color:#ff5c93;background:linear-gradient(90deg,#3a1033,#141a3a)}
+@keyframes tin{from{transform:translateY(-24px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes tout{to{transform:translateY(-12px);opacity:0}}
+.flash{position:fixed;inset:0;z-index:59;pointer-events:none;animation:fl .55s ease-out forwards}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.shk{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.row.hot{background:linear-gradient(90deg,color-mix(in srgb,var(--rS) 13%,transparent),transparent 70%)}
+.row.hot .gain{animation:hotg .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hotg{0%{transform:scale(2.1);filter:brightness(1.7)}100%{transform:scale(1)}}
+.evs .ev.pos{animation:evin .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes evin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+#hud b.fup{animation:hup .9s}#hud b.fdn{animation:hdn .9s}
+@keyframes hup{0%,60%{color:#b9f5c8;text-shadow:0 0 14px #4fd18b}100%{color:inherit}}
+@keyframes hdn{0%,60%{color:#ffb4a3}100%{color:inherit}}
+#go{animation:gop 2.4s ease-in-out infinite}
+@keyframes gop{0%,100%{box-shadow:0 0 0 0 rgba(224,65,43,.45)}50%{box-shadow:0 0 0 8px rgba(224,65,43,0)}}
+@media(prefers-reduced-motion:reduce){.pp,.toast,.row.hot .gain,.evs .ev.pos,#go,.shk,#hud b.fup,#hud b.fdn{animation:none}}
+.pp{background:linear-gradient(90deg,#fff6b0,#ffe14d,#ff9f1c,#ff5c93,#b388ff,#7f95ff,#4fd18b,#fff6b0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:1.5px rgba(255,255,255,.85);text-shadow:none!important;filter:drop-shadow(0 5px 0 #1a1f5c) drop-shadow(0 0 22px rgba(255,214,0,.85));animation:ppin 1.5s cubic-bezier(.2,1.4,.4,1) forwards,shine 1.1s linear infinite;font-size:clamp(44px,12vw,84px)!important}
+.pp.dn{background:rgba(20,26,58,.85);-webkit-background-clip:border-box;background-clip:border-box;color:#fff!important;-webkit-text-stroke:0;filter:none;font-size:clamp(26px,6vw,40px)!important;animation:ppin 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
+.pp .rkl,.pp .rk2{-webkit-text-stroke:0}
+.rk2{color:#fff!important;-webkit-background-clip:border-box!important}
+@keyframes shine{to{background-position:300% 0}}
+.rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,225,77,.45) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,#000 12%,transparent 45%);mask:radial-gradient(circle,#000 0,#000 12%,transparent 45%);animation:rays 1.6s linear forwards;z-index:-1}
+@keyframes rays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(70deg)}}
+.cutin{position:fixed;left:0;right:0;top:46%;z-index:63;height:clamp(64px,14vw,96px);pointer-events:none;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(-45deg,#e0412b 0 18px,#ff6f55 18px 36px);box-shadow:0 0 0 4px #ffe14d,0 0 40px rgba(255,80,40,.8);transform:skewY(-6deg);animation:cut 1s cubic-bezier(.2,1,.3,1) forwards}
+.cutin span{font:400 clamp(36px,10vw,64px)/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:2px #1a1f5c;filter:drop-shadow(0 4px 0 #1a1f5c);animation:cutt 1s cubic-bezier(.2,1,.3,1) forwards}
+.cutin.hot{background:repeating-linear-gradient(-45deg,#d4145a 0 18px,#ff1f6b 18px 36px);box-shadow:0 0 0 5px #ffe14d,0 0 60px #ff1f6b}
+.cutin.gold{background:repeating-linear-gradient(-45deg,#ffb300 0 18px,#ffd54a 18px 36px);box-shadow:0 0 0 5px #fff,0 0 60px #ffc400}
+.cutin.gold span{color:#e0412b;-webkit-text-stroke:2px #fff}
+.cutin.prem{background:linear-gradient(90deg,#ff5c93,#ffe14d,#4fd18b,#7f95ff,#b388ff,#ff5c93);background-size:300% 100%;animation:cut 1s cubic-bezier(.2,1,.3,1) forwards,shine .6s linear infinite}
+@keyframes cut{0%{transform:skewY(-6deg) scaleY(0)}15%{transform:skewY(-6deg) scaleY(1.15)}25%{transform:skewY(-6deg) scaleY(1)}80%{opacity:1}100%{transform:skewY(-6deg) scaleY(1);opacity:0}}
+@keyframes cutt{0%{transform:translateX(-120vw)}20%{transform:translateX(0)}75%{transform:translateX(0) scale(1.05)}100%{transform:translateX(120vw)}}
+.bshk{animation:bshk .5s}
+@keyframes bshk{10%{transform:translate(-6px,3px) rotate(-.4deg)}30%{transform:translate(6px,-3px) rotate(.4deg)}50%{transform:translate(-4px,2px)}70%{transform:translate(3px,-1px)}90%{transform:translate(-1px,1px)}}
+.gain.spin{color:var(--muted)!important;filter:blur(.6px)}
+.gain.landed{animation:land .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes land{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+.row.hot .gain.landed{animation:land .45s cubic-bezier(.2,1.8,.4,1),gglow 1.2s ease-out}
+@keyframes gglow{0%{text-shadow:0 0 16px #ffe14d,0 0 4px #fff}100%{text-shadow:none}}
+.rk.rS{background:linear-gradient(90deg,#ff5c93,#ffe14d,#4fd18b,#7f95ff,#ff5c93);background-size:300% 100%;animation:shine 1.4s linear infinite;box-shadow:0 0 10px rgba(255,225,77,.8)}
+.rk.rA{box-shadow:0 0 8px rgba(255,160,40,.7)}
+#go{background:linear-gradient(180deg,#ff7a4f,#e0412b 55%,#c2311d);position:relative;overflow:hidden;font-size:18px;letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+#go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 2.2s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
+.cell.cS{background:linear-gradient(180deg,#fff,#fff6c7)!important;box-shadow:0 0 10px rgba(255,225,77,.9)}
+@media(prefers-reduced-motion:reduce){.pp,.rays,.cutin,.cutin span,.bshk,.gain.landed,.rk.rS,#go::after{animation:none}.rays,.cutin{display:none}}
+.autos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.autos .btn{min-height:44px;font-size:15px;padding:6px 10px}
+.autobar{display:grid;gap:8px;padding:10px 12px;border:1.5px dashed var(--blue);border-radius:10px}
+.autobar .btn{min-height:44px;font-size:15px}
+.chip.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.sec{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.ask{display:grid;gap:8px;background:var(--pale);border:2px solid var(--red);border-radius:10px;padding:10px 12px}
+.ask .k{font-size:13px;color:var(--red);font-weight:700}
+.ask .et{font-weight:700;font-size:17px;line-height:1.35}
+.btn.co{display:grid;gap:2px;text-align:left;background:var(--card);min-height:56px;padding:8px 12px}
+.btn.co b{font-size:16px}
+.btn.co small{font-weight:400;font-size:13px;color:var(--muted)}
+.btn.co:hover{border-color:var(--red)}
+.aps{display:flex;flex-wrap:wrap;gap:2px 8px;color:var(--ink)!important;font-size:14px!important}
+.apt{white-space:nowrap}
+.mt{display:inline-block;margin-left:3px;font-weight:700}
+.mt.m0{color:var(--rB)}.mt.m1{color:var(--rC)}.mt.m2{color:var(--muted)}.mt.m3{color:var(--red)}
+.chip[aria-pressed=true] .mt{color:inherit}
+.prof .aps{display:flex}
+.prof .apt{display:inline;color:var(--ink);font-size:14px}
+.apt b{font:400 15px "Dela Gothic One",sans-serif;color:var(--blue);margin-left:2px}
+.apt b.up{color:var(--rB);font:700 13px sans-serif}.apt b.dn{color:var(--red);font:700 13px sans-serif}
+.lnk{background:none;border:0;color:var(--muted);text-decoration:underline;font:14px "BIZ UDPGothic",sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:14px}
+.prof div{border-top:1.5px solid var(--blue);padding-top:6px}
+.prof span{display:block;color:var(--muted);font-size:13px}
+.fig{position:relative;min-height:180px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--blue);background:var(--card);color:var(--blue);font:700 15px "BIZ UDPGothic",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--card)}
+.box{padding-bottom:12px}
+.box .in{padding:12px;display:grid;gap:12px}
+.box h3{margin:0;font-size:15px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:15px "BIZ UDPGothic",sans-serif}
+.opt[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.opt .u{font-weight:700;font-size:16px}
+.opt .b{font-size:13px;color:var(--muted)}
+.opt .lv{font-size:13px;color:var(--blue);font-weight:700}
+.jd{grid-row:1/4;grid-column:2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:400 24px "Dela Gothic One",sans-serif;border:2.5px solid currentColor;color:var(--blue)}
+.jd.D,.jd.E{color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.figs div{border-left:3px solid var(--blue);padding-left:10px}
+.figs b{display:block;font:400 22px/1.15 "Dela Gothic One",sans-serif;color:var(--blue)}
+.figs span{font-size:13px;color:var(--muted)}
+.ticket{position:relative}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}
+th{color:var(--muted);font-weight:400;font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0}
+.stamp{margin:2px auto;width:124px;height:124px;border:6px double var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font:400 32px/1 "Dela Gothic One",sans-serif;transform:rotate(-14deg);background:color-mix(in srgb,var(--card) 70%,transparent);animation:stp .45s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+.stamp.ng{border-color:var(--muted);color:var(--muted);font-size:24px}
+@keyframes stp{from{transform:rotate(-14deg) scale(2.2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+.cond{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--pale);color:var(--blue);font-weight:700;font-size:14px}
+.cond.bad{color:var(--red)}
+.endc{text-align:center;padding:20px 12px 8px}
+.endc .u{font:400 clamp(26px,5vw,44px)/1.15 "Dela Gothic One",sans-serif;color:var(--blue);margin:8px 0;text-wrap:balance}
+.col{display:grid;gap:16px}
+.box>.fig{margin:8px 10px 0}
+.setgrid{display:grid;gap:18px}
+footer{padding:16px max(3vw,14px);font-size:13px;color:var(--muted);border-top:1.5px solid var(--rule)}
+footer a{color:var(--blue)}
+@media(max-width:820px){.board,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.top{padding:8px 12px 8px}
+.snd{min-height:36px;padding:2px 10px}
+.hud{margin-top:6px;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hud .now{display:none}
+.hud div{padding-left:6px}
+.hud b{font-size:19px}
+.track{margin-top:6px;gap:2px}
+.cell{padding:2px 0}
+.cell .gl,.cell .v{display:none}
+main{padding:10px 10px 16px}
+.board{gap:10px}
+.row{grid-template-columns:5em 4.4em minmax(0,1fr) 4.2em;gap:6px;padding:4px 10px;font-size:14px}
+.legend{padding:5px 10px;gap:4px 8px}
+.lg{display:none}
+.hud span .lg{display:none}
+.legend>span:first-child,.legend>span:last-child{display:none}
+.row .tg{display:none}
+.gain{font-size:14px}
+.sheet h2,.box h2{padding:6px 10px;font-size:15px}
+.panel{padding:10px;gap:8px;border:0;background:transparent;padding:0}
+.ev{padding:6px 10px;font-size:14px}
+.ychart{display:none}
+.prof{font-size:13px;gap:6px}
+.box .in{padding:10px;gap:10px}
+table{font-size:13px}
+th,td{padding:5px 4px}
+.stamp{width:92px;height:92px;font-size:24px}
+.figs b{font-size:18px}
+}
+/* ===== SLOT THEME ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0d0620;--ink:#fff7e6;--band:#1b0838;--blue:#ffd54a;--pale:rgba(255,213,74,.09);--rule:rgba(255,213,74,.22);--red:#ff2e88;--muted:#c3b4ee;--card:#1a0d38;--rS:#ff3db8;--rA:#ff9f1c;--rB:#2fdc7e;--rC:#4da3ff;--rD:#8f86b8;--rE:#6b6390}
+body{background:radial-gradient(circle at 15% -5%,rgba(255,46,136,.28),transparent 42%),radial-gradient(circle at 95% 25%,rgba(46,230,255,.16),transparent 40%),radial-gradient(circle at 50% 110%,rgba(255,213,74,.12),transparent 50%),#0d0620;background-attachment:fixed}
+body.hasdock{padding-bottom:150px}
+.top{background:linear-gradient(180deg,#46127f,#1b0838 70%);border-bottom:3px solid #ffd54a;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.top::after,#dock::before{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle,#fff2a8 0 2.6px,#ffb300 3px,transparent 4px) 0 0/18px 10px repeat-x;filter:drop-shadow(0 0 4px #ffd54a);animation:bulbs .7s steps(2) infinite;pointer-events:none}
+.top::after{bottom:-7px}
+#dock::before{top:-7px}
+@keyframes bulbs{to{background-position:9px 0}}
+.top h1{background:linear-gradient(180deg,#fff6c4 0%,#ffd54a 45%,#ff9f1c 55%,#ffe680 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a1240) drop-shadow(0 0 10px rgba(255,213,74,.5))}
+.hud div{border-left:2px solid #ffd54a}
+.hud span{color:#ffe9a8}
+.hud b{color:#fff;text-shadow:0 0 12px rgba(255,213,74,.55)}
+.snd{border-color:#ffd54a;color:#ffd54a}
+.cell{background:rgba(0,0,0,.35);border:1px solid rgba(255,213,74,.45);color:#ffe9a8;box-shadow:inset 0 0 8px rgba(255,46,136,.25)}
+.cell.done{background:linear-gradient(180deg,#fff7d1,#ffc93c);color:#3a0f6e;border-color:#fff2a8}
+.cell.now{outline-color:#ff2e88;box-shadow:0 0 14px #ff2e88}
+.sheet,.box,.panel{background:linear-gradient(180deg,#25104f,#150930);border:2px solid #ffd54a;box-shadow:0 0 0 1px #7a4a00,0 0 22px rgba(255,213,74,.22),inset 0 0 26px rgba(255,46,136,.12)}
+.sheet h2,.box h2{background:linear-gradient(90deg,#ff2e88,#8a2be2);color:#fff;border-bottom:2px solid #ffd54a;text-shadow:0 2px 0 rgba(0,0,0,.35);border-radius:8px 8px 0 0}
+.sheet h2 small,.box h2 small{color:#ffe9a8}
+.row{border-bottom-color:rgba(255,213,74,.16)}
+.meter{background:rgba(255,255,255,.08)}
+.ev{background:rgba(255,255,255,.05);border:1px solid rgba(255,213,74,.22)}
+.ev.pos{border-color:#2fdc7e;box-shadow:0 0 12px rgba(47,220,126,.25)}
+.ev.pos .et{color:#7dffb5}
+.ev.neg{background:rgba(255,46,136,.13);border-color:#ff2e88}
+.ev.neg .et{color:#ff7ab8}
+.ask{background:linear-gradient(180deg,rgba(255,46,136,.18),rgba(138,43,226,.18));border:2px solid #ff2e88;box-shadow:0 0 20px rgba(255,46,136,.35)}
+.ask .k{color:#ffd54a}
+.btn{background:linear-gradient(180deg,#ff6fb0,#ff2e88 50%,#c2185b);border:3px solid #ffd54a;box-shadow:0 5px 0 #6e0f3a,0 0 18px rgba(255,46,136,.5);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6e0f3a}
+.btn.sec{background:linear-gradient(180deg,#2e1766,#190b3a);color:#ffd54a;border:2px solid #ffd54a;box-shadow:0 3px 0 #07020f;text-shadow:none}
+.btn:disabled{filter:grayscale(.6);opacity:.55}
+.btn.co{background:linear-gradient(180deg,#2e1766,#190b3a)}
+.btn.co small{color:#d6c9ff}
+.chip{background:#1a0d38;color:#ffd54a;border:1.5px solid #ffd54a}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#fff2a8,#ffc93c);color:#3a0f6e;border-color:#fff2a8;box-shadow:0 0 10px rgba(255,213,74,.6)}
+.opt{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,213,74,.35);color:var(--ink)}
+.opt[aria-pressed=true]{border-color:#ff2e88;box-shadow:inset 0 0 0 1.5px #ff2e88,0 0 16px rgba(255,46,136,.45)}
+.opt .lv{color:#ffd54a}
+.cond{background:rgba(255,213,74,.12);color:#ffd54a}
+.tc{background:rgba(255,255,255,.08);color:#d6c9ff}
+.figs div{border-left-color:#ff2e88}
+.figs b{color:#ffd54a;text-shadow:0 0 10px rgba(255,213,74,.4)}
+.prof div{border-top-color:#ffd54a}
+.apt b{color:#ffd54a}
+th{color:#ffe9a8}
+footer{border-top-color:rgba(255,213,74,.3)}
+.lnk{color:#c3b4ee}
+.autobar{border-color:#ff2e88}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px max(3vw,10px) 12px;background:linear-gradient(180deg,rgba(40,12,80,.96),rgba(13,6,32,.98));border-top:3px solid #ffd54a;box-shadow:0 -8px 28px rgba(0,0,0,.55)}
+#dock[hidden]{display:none}
+.dk{max-width:1240px;margin:0 auto;display:grid;gap:8px}
+.dmain{display:flex;gap:8px}
+.dmain .ffb{flex:1;min-width:5.6em;min-height:60px;font-size:14px;line-height:1.25;padding:6px 8px;white-space:nowrap}
+.dmain #go{flex:2.2}
+.btn.spin{min-height:64px;font:400 clamp(17px,4.2vw,22px)/1.15 "Dela Gothic One",sans-serif;display:grid;place-items:center;gap:2px;border-radius:16px;letter-spacing:.02em}
+.btn.spin small{font:700 12px "BIZ UDPGothic",sans-serif;letter-spacing:.3em;color:#fff2a8}
+.dauto{display:flex;gap:8px;flex-wrap:wrap}
+.dauto>.btn{flex:1}
+.btn.sm2{min-height:40px;font-size:14px;padding:4px 10px}
+.dauto .autobar{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px}
+.dauto .autobar .ast{color:#ffd54a;font-size:14px}
+.dauto .autobar .btn{width:auto;min-height:40px}
+.dauto .autobar .chips{gap:6px}
+#go{background:linear-gradient(180deg,#ff7ab8,#ff2e88 45%,#b0124f);font-size:clamp(17px,4.2vw,22px)}
+.slotbox{background:linear-gradient(180deg,#3a0f6e,#1b0838);border:2px solid #ffd54a;border-radius:12px;box-shadow:0 0 0 1px #7a4a00,0 0 26px rgba(255,46,136,.35);padding-bottom:8px}
+.slotbox h2{margin:0;padding:6px 12px;font-size:16px;color:#fff;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#ff9f1c,#ff2e88);border-radius:10px 10px 0 0;border-bottom:2px solid #ffd54a;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.slotbox h2 small{font-weight:400;font-size:13px;color:#fff2a8}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px 0}
+.reel{position:relative;min-height:74px;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;padding:14px 6px 6px;border-radius:10px;background:linear-gradient(180deg,#fff 0%,#fff7d6 45%,#ffe9a0 100%);color:#2a0b55;box-shadow:inset 0 6px 8px rgba(0,0,0,.25),inset 0 -6px 8px rgba(0,0,0,.18),0 0 0 3px #7a4a00,0 0 0 5px #ffd54a;overflow:hidden}
+.reel .ln{font:700 15px/1.2 "BIZ UDPGothic",sans-serif;text-wrap:balance}
+.reel .lc{font-size:12px;line-height:1.3;color:#6b2a00;font-weight:700}
+.reel.idle .ln{font:400 26px "Dela Gothic One",sans-serif;color:#b08a00}.reel.idle .lc{color:#8a6d00;font-weight:400}
+.reel.r2{background:linear-gradient(180deg,#e9f6ff,#bfe3ff 60%,#8fcbff);box-shadow:inset 0 6px 8px rgba(0,0,0,.25),0 0 0 3px #134a8a,0 0 0 5px #4da3ff,0 0 14px #4da3ff}
+.reel.r3{background:linear-gradient(120deg,#ffd1ec,#fff6b0,#c9ffe0,#d6dcff,#ffd1ec);background-size:300% 100%;animation:shine 1.6s linear infinite;box-shadow:inset 0 6px 8px rgba(0,0,0,.2),0 0 0 3px #8a0f5a,0 0 0 5px #ff3db8,0 0 20px #ff3db8}
+.reel.dup{outline:3px solid #ff2e88;outline-offset:3px}
+.reel .rar,.reel .dupb{position:absolute;top:2px;font:400 11px/1.4 "Dela Gothic One",sans-serif;font-style:normal;padding:0 6px;border-radius:8px}
+.reel .rar{left:4px;background:#2a0b55;color:#ffd54a}.reel.r3 .rar{background:#ff2e88;color:#fff}
+.reel .dupb{right:4px;background:#ff2e88;color:#fff}
+.reel.spin{filter:blur(.5px)}.reel.spin .ln{color:#8f86b8;transform:translateY(0);animation:rspin .07s linear infinite}
+@keyframes rspin{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.reel.landed{animation:rland .4s cubic-bezier(.2,1.8,.4,1)}.reel.r3.landed{animation:rland .4s cubic-bezier(.2,1.8,.4,1),shine 1.6s linear infinite}
+@keyframes rland{0%{transform:translateY(-10px) scale(1.06)}100%{transform:none}}
+.rbase{margin:8px 12px 0;font-size:12px;color:#e8dcff}
+.rlab{padding:6px 12px 0;font-size:12px;font-weight:700;color:#ffd54a}
+.slotbox.multi .reels{padding-top:2px}.slotbox.multi .reel{min-height:52px;padding:12px 4px 4px}.slotbox.multi .reel .ln{font-size:13px}.slotbox.multi .reel .lc{font-size:11px}
+@media(prefers-reduced-motion:reduce){.reel.r3,.reel.landed,.reel.spin .ln{animation:none}}
+@media(max-width:600px){.reels{gap:6px;padding:6px 8px 0}.reel{min-height:62px;padding:13px 3px 4px}.reel .ln{font-size:13px}.reel .lc{font-size:11px}.slotbox h2{font-size:14px;padding:5px 10px}.rbase{margin:6px 10px 0;font-size:11px}}
+.rushbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 10px 0;padding:5px 10px;border-radius:8px;background:linear-gradient(90deg,#ff2e88,#ff9f1c,#ffd54a,#2fdc7e,#4da3ff,#b388ff,#ff2e88);background-size:300% 100%;animation:shine 1.2s linear infinite;color:#1b0838;font-weight:700;font-size:13px}
+.rushbar b{font:400 18px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #1b0838}
+.rushbar em{margin-left:auto;font-style:normal;font:400 14px "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:1px #1b0838}
+.rushbar.sup{background:linear-gradient(90deg,#000,#ff006a,#000,#ffd54a,#000);background-size:300% 100%;color:#fff}
+.rushbar.sup b{color:#ffd54a}
+.slotbox.rush{border-color:transparent;background:linear-gradient(180deg,#3a0f6e,#1b0838) padding-box,linear-gradient(90deg,#ff2e88,#ffd54a,#2fdc7e,#4da3ff,#b388ff,#ff2e88) border-box;background-size:100% 100%,300% 100%;animation:shine 1.2s linear infinite;box-shadow:0 0 30px rgba(255,46,136,.7)}
+.slotbox.rush.sup{box-shadow:0 0 40px rgba(255,213,74,.9),0 0 80px rgba(255,0,106,.5)}
+.rl-r{display:inline-block;padding:0 6px;border-radius:6px;background:#ff2e88;color:#fff;font-size:11px}
+body.rushing #go{background:linear-gradient(90deg,#ff2e88,#ff9f1c,#ffd54a,#2fdc7e,#4da3ff,#b388ff,#ff2e88);background-size:300% 100%;animation:shine 1.2s linear infinite;color:#1b0838;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+body.rushing #dock{border-top-color:#ff2e88;box-shadow:0 -8px 30px rgba(255,46,136,.6)}
+body.srush #dock{box-shadow:0 -8px 40px rgba(255,213,74,.9)}
+.freeze{position:fixed;inset:0;z-index:64;background:#000;display:grid;place-items:center;animation:frz 1.15s ease-in forwards;pointer-events:none}
+.freeze span{font:400 48px "Dela Gothic One",sans-serif;color:#fff;letter-spacing:.3em}
+@keyframes frz{0%{opacity:0}12%{opacity:1}90%{opacity:1}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.rushbar,.slotbox.rush,body.rushing #go{animation:none}.freeze{display:none}}
+.askov{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:rgba(8,2,24,.72);backdrop-filter:blur(3px);animation:ovin .25s ease-out}
+.askov .ask{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#3a0f6e,#1b0838);box-shadow:0 0 0 3px #ffd54a,0 0 40px rgba(255,46,136,.6),0 20px 50px rgba(0,0,0,.6);animation:askin .35s cubic-bezier(.2,1.5,.4,1)}
+.askov .ask .et{font-size:18px}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+@keyframes askin{from{transform:translateY(24px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.askov,.askov .ask{animation:none}}
+.mis{display:grid;gap:2px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(255,159,28,.22),rgba(255,46,136,.18));border:1.5px solid #ff9f1c}
+.mis span{font-size:12px;font-weight:700;color:#ffd54a;letter-spacing:.05em}.mis b{font-size:15px}.mis small{font-size:12px;color:var(--muted)}
+.mis.ok{border-color:#2fdc7e;background:linear-gradient(90deg,rgba(47,220,126,.25),rgba(255,213,74,.15));box-shadow:0 0 16px rgba(47,220,126,.4)}.mis.ok span{color:#7dffb5}
+.mis.ng{border-color:var(--muted);background:rgba(255,255,255,.04)}
+.urk{display:inline-grid;place-items:center;min-width:2em;height:1.5em;padding:0 .3em;border-radius:6px;font:400 15px/1 "Dela Gothic One",sans-serif;color:#fff;vertical-align:middle}
+.urk.uSS{background:linear-gradient(90deg,#ff5c93,#ffe14d,#4fd18b,#7f95ff,#ff5c93);background-size:300% 100%;animation:shine 1.4s linear infinite;color:#1b0838}
+.urk.uS{background:var(--rS)}.urk.uA{background:var(--rA)}.urk.uB{background:var(--rB)}.urk.uC{background:var(--rC)}.urk.uD{background:var(--rD)}.urk.uE{background:var(--rE)}
+.urkl{margin-top:8px;font-weight:700;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.urkl .urk{font-size:22px}
+.nb{color:#ffd54a;font:400 16px "Dela Gothic One",sans-serif;text-shadow:0 0 10px rgba(255,213,74,.7)}
+.mg{margin:0;font-weight:700;font-size:15px;text-align:center}.mg.ok{color:#7dffb5}.mg.ng{color:#ff7ab8}.mg b{font:400 22px "Dela Gothic One",sans-serif}
+.exs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.exs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);border-left:4px solid var(--muted)}
+.exs li.ok{border-left-color:#2fdc7e}.exs li.ng{border-left-color:#ff2e88}
+.exs b{grid-row:1/3;font:400 15px "Dela Gothic One",sans-serif}.exs li.ok b{color:#7dffb5}.exs li.ng b{color:#ff7ab8}
+.exs span{font-weight:700;font-size:14px}.exs small{font-size:12px;color:var(--muted)}
+.ev.rec{border-color:#ffd54a}
+@media(prefers-reduced-motion:reduce){.urk.uSS{animation:none}}
+@media(max-width:600px){body.hasdock{padding-bottom:170px}.panel{background:transparent;border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="hd"><h1>12年目の合格発表</h1><div class="hbtn"><button class="snd" id="snd" aria-pressed="true"></button></div></div>
+<div class="hud" id="hud"></div>
+<div class="track" id="track"></div>
+</div></header>
+<main><div class="wrap" id="app"><p>読み込み中…</p></div></main>
+<div id="dock"></div>
+<footer><div class="wrap">
+<p>小1から高3まで、1年を3学期に分けた全36学期、ボタンを押して学習スロットを回し、止まった学習で学力を積み上げ、大学合格をめざすゲーム。上部の全国順位は同学年約100万人中の順位。大学・学部と難易度は河合塾 Kei-Net「<a href="https://www.keinet.ne.jp/exam/ranking/">2027年度入試難易予想ランキング表</a>」の国公立大 方式別ランク（前期日程の共テボーダー得点率と二次偏差値）と私立大 学部学科ランク（ボーダー偏差値）を、文・人文／社会・国際／法・政治／経済・経営・商（文系）と理／工／農／医・歯・薬・保健（理系）の系統から取り込んだもの。学科ごとの難易度は学部ごとに中央値でまとめた（同じ学部でも文系と理系、医学科と保健系などが分かれる場合は別の候補として扱う）。得点や合否はゲーム用の簡略モデルによる。</p>
+<p id="dbst">大学データ読込前</p>
+</div></footer>
+<canvas id="fx" aria-hidden="true"></canvas><div id="pop" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const YN=['小1','小2','小3','小4','小5','小6','中1','中2','中3','高1','高2','高3','浪'];
+const YL=['小学1年','小学2年','小学3年','小学4年','小学5年','小学6年','中学1年','中学2年','中学3年','高校1年','高校2年','高校3年','浪人生活'];
+const BASE={kokugo:'国語',math:'算数・数学',seikatsu:'生活',eigo:'英語',rika:'理科',shakai:'社会',m1:'数学IA',m2:'数学IIB',joho:'情報'};
+const ORDER=['kokugo','math','m1','m2','eigo','seikatsu','rika','shakai','joho'];
+const SCI=['物理','化学','生物','地学'],KISO=['物理基礎','化学基礎','生物基礎','地学基礎'],SOC=['世界史','地理','日本史'];
+const SON=['伸び悩み','控えめ','ふつう','優秀','天才肌'];
+const MU=[0.6,0.8,1.0,1.22,1.48];
+const APT=[{k:'lang',n:'言語理解',s:'言語',d:'国語・英語・社会'},{k:'num',n:'数的処理',s:'数的',d:'算数・数学・理科（物理・化学）・情報'},{k:'logic',n:'論理的思考',s:'論理',d:'数学・理科・情報・国語'},{k:'mem',n:'記憶力',s:'記憶',d:'社会・英語・理科（生物・地学）'},{k:'focus',n:'集中力',s:'集中',d:'全教科の伸びと「覚醒」の起きやすさ'}];
+const AW={kokugo:{lang:.6,logic:.2},math:{num:.55,logic:.25},m1:{num:.55,logic:.25},m2:{num:.5,logic:.3},eigo:{lang:.4,mem:.4},seikatsu:{mem:.4,lang:.2,logic:.2},rika:{num:.25,logic:.3,mem:.25},shakai:{mem:.5,lang:.3},joho:{logic:.45,num:.35},
+ 物理:{num:.45,logic:.35},化学:{num:.3,logic:.25,mem:.25},生物:{mem:.45,logic:.2,lang:.15},地学:{mem:.35,logic:.25,num:.2},世界史:{mem:.5,lang:.3},日本史:{mem:.5,lang:.3},地理:{mem:.35,logic:.25,lang:.2}};
+const aptW=k=>({...AW[k.includes(':')?k.split(':')[1].replace('基礎',''):k],focus:.2});
+const muAt=L=>{const i=Math.max(0,Math.min(3,Math.floor(L)-1)),t=L-1-i;return MU[i]+(MU[i+1]-MU[i])*t};
+function effL(st,k){const w=aptW(k);let s=0;for(const a in w)s+=w[a]*st.ap[a];return s}
+const MATCH=[{s:'◎',m:1.2,n:'とても合う'},{s:'○',m:1.08,n:'合う'},{s:'△',m:1,n:'ふつう'},{s:'×',m:.85,n:'合わない'}];
+function matchLv(st,k){const avg=(st.ap.lang+st.ap.num+st.ap.logic+st.ap.mem)/4,w=aptW(k);let s=0;for(const q in w)if(q!='focus')s+=w[q]*st.ap[q];const d=s/.8-avg;return d>=.3?0:d>=.12?1:d>-.12?2:3}
+const mtag=(st,k)=>{const l=matchLv(st,k);return`<span class="mt m${l}" title="素質との相性：${MATCH[l].n}">${MATCH[l].s}</span>`};
+const NT=36,NP=39,TN=['1学期','2学期','3学期'];
+const TC=[{n:'絶好調',m:1.4,p:.1},{n:'好調',m:1.15,p:.22},{n:'普通',m:1,p:.36},{n:'不調',m:.85,p:.22},{n:'絶不調',m:.65,p:.1}];
+// 悪い出来事：基本8.5%/学期。起きた直後の2学期は×0.3（不運の連鎖を防ぐ）。同じ出来事・選択イベントは1プレイで1回まで
+const P_GOOD=.075,P_BAD=.085,P_CH=.1,BAD_AFTER=.3,BAD_FLOOR=.45;
+const POL={study:{n:'勉強重視',m:1.12,bad:.04,act:0,h:'伸び×1.12・ストレスで悪い出来事が少し増える・活動実績+0'},bal:{n:'バランス',m:1,bad:0,act:3,h:'伸び×1.0・活動実績+3'},club:{n:'部活・遊びも全力',m:.9,bad:-.03,act:8,h:'伸び×0.9・悪い出来事が減る・活動実績+8（本番の調子と総合型選抜に効く）'}};
+const GW=[{n:'一点集中型',s:0.9,a:1.15},{n:'短期集中型',s:1.6,a:.9},{n:'中期型',s:2.6,a:.7},{n:'長期型',s:4.5,a:.6},{n:'生涯成長型',s:12,a:.5}];
+const PER=y=>y<=1?'e1':y<=5?'e2':y<=8?'j':'h';
+const PERN={any:'いつでも起こる出来事',e1:'小学校低学年の出来事',e2:'小学校中・高学年の出来事',j:'中学校の出来事',h:'高校の出来事'};
+const EVENTS=[
+{g:1,p:'any',t:'担任の先生と相性が良かった',d:'今学期から1年間、伸び×1.6',m:1.6,tr:3},
+{g:1,p:'any',t:'筋道立てて考えるコツをつかんだ',d:'論理的思考が1段階上がる（以降ずっと）',ap:{logic:1}},
+{g:1,p:'any',t:'自分に合った暗記法を見つけた',d:'記憶力が1段階上がる（以降ずっと）',ap:{mem:1}},
+{g:1,p:'any',t:'一緒に勉強する親友ができた',d:'今学期から2年間、伸び×1.5',m:1.5,tr:6},
+{g:1,p:'any',t:'読書が習慣になった',d:'言語理解が1段階上がる（以降ずっと）',ap:{lang:1}},
+{g:1,p:'any',t:'親が勉強を見てくれるようになった',d:'今学期から2年間、伸び×1.4',m:1.4,tr:6},
+{g:1,p:'any',tm:2,min:6,t:'定期テストで自己ベストを更新した',d:'今学期の伸び×2',m:2,tr:1},
+{g:0,p:'any',t:'インフルエンザで学級閉鎖が続いた',d:'今学期の伸び×0.5',m:.5,tr:1},
+{g:0,p:'any',t:'骨折して長く入院した',d:'今学期から2学期分、伸び×0.4',m:.4,tr:2},
+{g:0,p:'any',t:'引っ越しで転校した',d:'今学期から2学期分、伸び×0.6',m:.6,tr:2},
+{g:0,p:'any',t:'家庭の事情で落ち着かない日々が続いた',d:'今学期から5学期分、伸び×0.8',m:.8,tr:5},
+{g:0,p:'any',t:'友だち関係のトラブルで悩んだ',d:'今学期の伸び×0.5',m:.5,tr:1},
+{g:0,p:'any',t:'勉強に苦手意識がついてしまった',d:'集中力が1段階下がる（以降ずっと）',ap:{focus:-1}},
+{g:0,p:'any',tm:0,t:'夏休みに生活リズムが崩れた',d:'今学期の伸び×0.6',m:.6,tr:1},
+{g:1,p:'e1',t:'公文式に通い始めた',d:'今学期から3年間、算数×1.8・国語×1.4',f:{math:1.8,kokugo:1.4},tr:9},
+{g:1,p:'e1',t:'図鑑と虫とりに夢中になった',d:'今学期から1年間、生活×2.2（理科・社会の土台になる）',f:{seikatsu:2.2},tr:3},
+{g:0,p:'e1',t:'外遊びに夢中で宿題をしない',d:'今学期から1年間、伸び×0.7',m:.7,tr:3},
+{g:1,p:'e2',t:'中学受験の塾に入った',d:'今学期から3年間、伸び×1.7',m:1.7,tr:9},
+{g:1,p:'e2',tm:1,t:'自由研究が市のコンクールで入賞した',d:'今学期から1年間、理科×2.2・活動実績+8',f:{rika:2.2},tr:3,act:8},
+{g:1,p:'e2',t:'そろばん教室で計算力がついた',d:'数的処理が1段階上がる（以降ずっと）',ap:{num:1}},
+{g:0,p:'e2',t:'クラスが学級崩壊した',d:'今学期から1年間、伸び×0.6',m:.6,tr:3},
+{g:0,p:'e2',t:'ゲーム機を買ってもらってハマった',d:'今学期から5学期分、伸び×0.78',m:.78,tr:5},
+{g:1,p:'j',t:'学年上位を競い合うライバルができた',d:'今学期から2年間、伸び×1.6',m:1.6,tr:6},
+{g:1,p:'j',t:'英検準2級に合格した',d:'今学期から1年間、英語×2.2・活動実績+6',f:{eigo:2.2},tr:3,act:6},
+{g:1,p:'j',t:'部活で県大会に出場した',d:'活動実績+15',act:15},
+{g:1,p:'h',max:11,t:'部活で全国大会に出場した',d:'今学期の伸び×0.8・活動実績+20',m:.8,tr:1,act:20},
+{g:1,p:'any',min:3,t:'ボランティア活動で表彰された',d:'活動実績+10',act:10},
+{g:1,p:'j',t:'高校受験の塾で成績が急上昇した',d:'今学期から1年間、伸び×1.8',m:1.8,tr:3},
+{g:0,p:'j',t:'強豪の部活で練習漬けの毎日',d:'今学期から1年間、伸び×0.7・活動実績+10',m:.7,tr:3,act:10},
+{g:0,p:'j',t:'スマホを持ってSNSに夢中になった',d:'今学期から5学期分、伸び×0.75',m:.75,tr:5},
+{g:0,p:'j',t:'反抗期で親とぶつかってばかり',d:'今学期から1年間、伸び×0.7',m:.7,tr:3},
+{g:0,p:'j',t:'学校に行きづらくなった',d:'今学期から2学期分、伸び×0.5',m:.5,tr:2},
+{g:1,p:'h',t:'予備校で人気講師に出会った',d:'今学期から2年間、伸び×1.6',m:1.6,tr:6},
+{g:1,p:'h',t:'オープンキャンパスで行きたい大学が見つかった',d:'今学期から2年間、伸び×1.6',m:1.6,tr:6},
+{g:1,p:'h',max:11,tm:0,t:'部活を引退して受験モードに入った',d:'今学期から1年間、伸び×1.8',m:1.8,tr:3},
+{g:1,p:'h',tm:0,t:'夏期講習・補習に皆勤した',d:'今学期の伸び×2',m:2,tr:1},
+{g:0,p:'h',max:11,t:'進学校の授業についていけない',d:'今学期から1年間、伸び×0.75',m:.75,tr:3},
+{g:0,p:'h',t:'アルバイトに熱中した',d:'今学期から1年間、伸び×0.7・活動実績+4',m:.7,tr:3,act:4},
+{g:0,p:'h',t:'恋人ができて勉強が手につかない',d:'今学期から1年間、伸び×0.75',m:.75,tr:3},
+{g:0,p:'h',t:'燃え尽きて何も手につかなくなった',d:'今学期から4学期分、伸び×0.72',m:.72,tr:4},
+{g:0,p:'h',t:'模試の結果に落ち込み、やる気を失った',d:'今学期から2学期分、伸び×0.6',m:.6,tr:2},
+{g:1,p:'any',min:2,t:'作文コンクールで入選した',d:'今学期から1年間、国語×1.5・活動実績+6',f:{kokugo:1.5},tr:3,act:6},
+{g:1,p:'any',min:3,t:'地域のお祭りの運営を手伝った',d:'活動実績+5',act:5},
+{g:1,p:'e1',t:'スイミングの進級テストに合格した',d:'今学期の伸び×1.1・活動実績+4',m:1.1,tr:1,act:4},
+{g:1,p:'e2',t:'少年サッカーチームのレギュラーになった',d:'今学期から1年間、伸び×0.9・活動実績+8',m:.9,tr:3,act:8},
+{g:1,p:'e2',t:'ピアノの発表会で金賞をとった',d:'活動実績+8',act:8},
+{g:1,p:'e2',t:'児童会の役員に選ばれた',d:'活動実績+6',act:6},
+{g:0,p:'e2',t:'習い事を詰め込みすぎて疲れた',d:'今学期の伸び×0.7・活動実績+4',m:.7,tr:1,act:4},
+{g:1,p:'j',t:'生徒会の役員に当選した',d:'今学期から1年間、伸び×0.9・活動実績+12',m:.9,tr:3,act:12},
+{g:1,p:'j',t:'吹奏楽コンクールで金賞を受賞した',d:'活動実績+12',act:12},
+{g:1,p:'j',t:'職場体験で将来の夢が見つかった',d:'今学期から1年間、伸び×1.2・活動実績+5',m:1.2,tr:3,act:5},
+{g:0,p:'j',t:'部活でけがをして試合に出られなくなった',d:'今学期の伸び×0.8',m:.8,tr:1},
+{g:0,p:'j',t:'部活の人間関係に悩んだ',d:'今学期の伸び×0.7・活動実績+3',m:.7,tr:1,act:3},
+{g:1,p:'h',max:11,t:'生徒会長に選ばれた',d:'今学期から1年間、伸び×0.85・活動実績+18',m:.85,tr:3,act:18},
+{g:1,p:'h',max:11,t:'科学オリンピックで本選に進んだ',d:'今学期から1年間、数学・理科×1.4・活動実績+15',f:{m1:1.4,m2:1.4,rika:1.4,sci:1.4,kiso:1.4},tr:3,act:15},
+{g:1,p:'h',max:11,t:'英語スピーチコンテストで入賞した',d:'今学期から1年間、英語×1.4・活動実績+10',f:{eigo:1.4},tr:3,act:10},
+{g:1,p:'h',max:11,t:'探究学習の発表が校外で評価された',d:'活動実績+12',act:12},
+{g:0,p:'h',max:11,t:'部活と勉強の両立に疲れ果てた',d:'今学期から2学期分、伸び×0.7・活動実績+5',m:.7,tr:2,act:5},
+{g:0,p:'h',max:11,t:'最後の大会の直前に大けがをした',d:'今学期の伸び×0.6・活動実績+3',m:.6,tr:1,act:3},
+ {g:1,p:'e1',t:'図書室の本をたくさん読破した',d:'今学期から1年間、国語×1.6',f:{kokugo:1.6},tr:3},
+ {g:1,p:'e1',t:'工作コンクールで入選した',d:'今学期から1年間、算数・生活×1.3・活動実績+5',f:{math:1.3,seikatsu:1.3},tr:3,act:5},
+ {g:1,p:'e1',t:'早寝早起きと朝ごはんが習慣になった',d:'集中力が1段階上がる（以降ずっと）',ap:{focus:1}},
+ {g:0,p:'e1',t:'朝起きられず遅刻が増えた',d:'今学期から1年間、伸び×0.75',m:.75,tr:3},
+ {g:0,p:'e1',t:'字をていねいに書くのを面倒くさがる',d:'今学期から2学期分、国語×0.65',f:{kokugo:.65},tr:2},
+ {g:0,p:'e1',tm:2,t:'風邪をこじらせて長く休んだ',d:'今学期の伸び×0.55',m:.55,tr:1},
+ {g:1,p:'e2',t:'歴史まんがに夢中で社会の知識が増えた',d:'今学期から1年間、社会×1.7',f:{shakai:1.7},tr:3},
+ {g:1,p:'e2',t:'英語の歌やゲームで単語をたくさん覚えた',d:'今学期から1年間、英語×1.6',f:{eigo:1.6},tr:3},
+ {g:1,p:'e2',t:'地域の陸上大会で入賞した',d:'今学期の伸び×0.9・活動実績+8',m:.9,tr:1,act:8},
+ {g:0,p:'e2',t:'夜ふかしして動画を見続けてしまった',d:'今学期から1年間、伸び×0.75',m:.75,tr:3},
+ {g:0,p:'e2',t:'算数の文章題でつまずいて苦手意識が出た',d:'今学期から1年間、算数×0.65',f:{math:.65},tr:3},
+ {g:0,p:'e2',t:'宿題をため込んでこなせなくなった',d:'今学期から2学期分、伸び×0.65',m:.65,tr:2},
+ {g:1,p:'j',t:'数学の難問が解ける楽しさに目覚めた',d:'今学期から1年間、数学×1.6',f:{math:1.6},tr:3},
+ {g:1,p:'j',t:'通学時間のスキマ勉強が定着した',d:'今学期から2年間、伸び×1.35',m:1.35,tr:6},
+ {g:1,p:'j',t:'科学コンテストで入賞した',d:'今学期から1年間、理科×1.6・数学×1.3・活動実績+10',f:{rika:1.6,math:1.3},tr:3,act:10},
+ {g:0,p:'j',t:'中だるみで勉強時間が激減した',d:'今学期から1年間、伸び×0.72',m:.72,tr:3},
+ {g:0,p:'j',t:'英語の文法が一気に難しくなりついていけない',d:'今学期から1年間、英語×0.65',f:{eigo:.65},tr:3},
+ {g:1,p:'h',max:11,t:'勉強合宿で限界まで集中力を鍛えた',d:'集中力が1段階上がる（以降ずっと）',ap:{focus:1}},
+ {g:1,p:'h',max:11,t:'模擬試験の成績優秀者に名前が載った',d:'今学期の伸び×1.4・活動実績+6',m:1.4,tr:1,act:6},
+ {g:0,p:'h',min:10,max:11,t:'受験へのプレッシャーで夜眠れなくなった',d:'今学期から2学期分、伸び×0.7',m:.7,tr:2},
+ {g:0,p:'h',min:10,t:'共テ対策と二次対策の配分に迷い空回り',d:'今学期の伸び×0.75',m:.75,tr:1},
+ {g:1,p:'any',min:3,t:'計算ミスを減らす検算の習慣がついた',d:'数的処理が1段階上がる（以降ずっと）',ap:{num:1}},
+ {g:1,p:'any',min:3,t:'分からないところをすぐ調べる癖がついた',d:'今学期から1年間、伸び×1.4',m:1.4,tr:3},
+ {g:0,p:'any',t:'長引く体調不良で体力が落ちた',d:'今学期から2学期分、伸び×0.7',m:.7,tr:2},
+ {g:0,p:'any',tm:1,min:3,t:'秋の行事のあと気が抜けてしまった',d:'今学期の伸び×0.7',m:.7,tr:1}];
+const CHOICES=[
+{p:'any',q:'テスト前日、友だちに遊びに誘われた',o:[
+ {n:'遊びに行く',h:'50%で気分転換（今学期×1.4）／50%で遊び疲れ（今学期×0.7）',r:[{p:.5,t:'いい気分転換になった',m:1.4},{p:.5,t:'遊び疲れて勉強が進まなかった',m:.7}]},
+ {n:'断って勉強する',h:'確実に今学期×1.2',r:[{p:1,t:'コツコツ積み上げた',m:1.2}]}]},
+{p:'any',q:'期末テスト前、徹夜で追い込む？',o:[
+ {n:'徹夜する',h:'50%で今学期×1.6／50%で体調を崩し今学期×0.6',r:[{p:.5,t:'徹夜が実を結んだ',m:1.6},{p:.5,t:'体調を崩して本番で失敗した',m:.6}]},
+ {n:'いつもどおり寝る',h:'今学期×1.05',r:[{p:1,t:'落ち着いてテストを受けられた',m:1.05}]}]},
+{p:'any',tm:0,q:'夏休みの過ごし方を決める',o:[
+ {n:'毎日コツコツ',h:'今学期×1.4',r:[{p:1,t:'毎日の積み重ねが効いた',m:1.4}]},
+ {n:'最後に一気に追い込む',h:'50%で今学期×2／50%で今学期×0.6',r:[{p:.5,t:'追い込みが大成功した',m:2},{p:.5,t:'宿題すら間に合わなかった',m:.6}]},
+ {n:'思い切り遊ぶ',h:'今学期×0.7、40%で論理的思考+1・活動実績+3',r:[{p:.4,t:'自然や工作に夢中になり、考える力がついた',m:.7,ap:{logic:1},act:3},{p:.6,t:'楽しかったが勉強は進まなかった',m:.7,act:3}]}]},
+{p:'any',min:3,q:'苦手科目とどう向き合う？',o:[
+ {n:'苦手の克服に時間を使う',h:'今学期から1年間、苦手寄りの教科×1.8・得意寄りの教科×0.8',r:[{p:1,t:'苦手教科にじっくり取り組んだ',weak:1.8,strong:.8,tr:3}]},
+ {n:'得意をとことん伸ばす',h:'今学期から1年間、得意寄りの教科×1.7・苦手寄りの教科×0.8',r:[{p:1,t:'得意教科をさらに磨いた',weak:.8,strong:1.7,tr:3}]}]},
+{p:'e2',q:'親に中学受験をすすめられた',o:[
+ {n:'挑戦する',h:'65%で2年間×1.5／35%で1年間×1.4のあと燃え尽き（次の1年×0.6）',r:[{p:.65,t:'受験勉強で一気に力がついた',m:1.5,tr:6},{p:.35,t:'頑張りすぎて燃え尽きた',fx:[{m:1.4,tr:3},{m:.6,off:3,tr:3}],bad:1}]},
+ {n:'地元の中学に進む',h:'50%で集中力+1（のびのび過ごせた）',r:[{p:.5,t:'のびのび過ごして集中力がついた',ap:{focus:1}},{p:.5,t:'特に変わらない毎日だった'}]}]},
+{p:'e2',q:'習い事をひとつ始める',o:[
+ {n:'そろばん',h:'数的処理+1',r:[{p:1,t:'計算が速くなった',ap:{num:1}}]},
+ {n:'英会話',h:'今学期から3年間、英語×1.8',r:[{p:1,t:'英語に親しんだ',f:{eigo:1.8},tr:9}]},
+ {n:'百人一首・暗唱教室',h:'記憶力+1',r:[{p:1,t:'覚えることが得意になった',ap:{mem:1}}]}]},
+{p:'j',q:'スマホを買ってもらえることになった',o:[
+ {n:'買ってもらう',h:'40%で学習アプリを活用（1年間×1.3）／60%でSNSにハマる（2年間×0.75）',r:[{p:.4,t:'学習アプリを使いこなした',m:1.3,tr:3},{p:.6,t:'SNSと動画にハマってしまった',m:.75,tr:6}]},
+ {n:'高校まで我慢する',h:'1年間×1.05',r:[{p:1,t:'勉強に集中できた',m:1.05,tr:3}]}]},
+{p:'j',q:'部活の顧問に、主力メンバーになってほしいと頼まれた',o:[
+ {n:'引き受ける',h:'1年間×0.75、集中力+1・活動実績+12',r:[{p:1,t:'部活で鍛えられ、集中力がついた',m:.75,tr:3,ap:{focus:1},act:12}]},
+ {n:'断って勉強に専念',h:'1年間×1.2',r:[{p:1,t:'勉強に時間を使えた',m:1.2,tr:3}]}]},
+{p:'h',q:'塾・予備校をどうする？',o:[
+ {n:'大手予備校に通う',h:'75%で2年間×1.35／25%で合わず1年間×0.9',r:[{p:.75,t:'予備校の授業が合っていた',m:1.35,tr:6},{p:.25,t:'授業が合わず、時間を無駄にした',m:.9,tr:3}]},
+ {n:'独学でいく',h:'50%で論理的思考+1／50%で1年間×0.95',r:[{p:.5,t:'自分で考える力がついた',ap:{logic:1}},{p:.5,t:'効率の悪い勉強をしてしまった',m:.95,tr:3}]}]},
+{p:'h',max:10,tm:0,q:'夏休みの海外短期留学に誘われた',o:[
+ {n:'参加する',h:'今学期、英語×3.5・ほかの教科×0.6・活動実績+10',r:[{p:1,t:'英語漬けの夏を送った',f:{eigo:3.5},fo:.6,tr:1,act:10}]},
+ {n:'見送る',h:'変化なし',r:[{p:1,t:'いつもどおり勉強した'}]}]},
+{p:'h',max:11,tm:1,q:'文化祭の実行委員長に推薦された',o:[
+ {n:'引き受ける',h:'今学期×0.6、60%で集中力+1・活動実績+12',r:[{p:.6,t:'大役をやりきって集中力がついた',m:.6,ap:{focus:1},act:12},{p:.4,t:'忙しすぎて疲れ果てた',m:.6,bad:1,act:12}]},
+ {n:'断る',h:'今学期×1.1',r:[{p:1,t:'勉強に時間を使えた',m:1.1}]}]},
+{p:'e2',q:'クラブ活動、何に入る？',o:[
+ {n:'運動系のクラブ',h:'活動実績+6、50%で集中力+1',r:[{p:.5,t:'体を動かして集中力がついた',act:6,ap:{focus:1}},{p:.5,t:'仲間と楽しく活動した',act:6,good:1}]},
+ {n:'科学クラブ',h:'今学期から1年間、理科×1.5・活動実績+4',r:[{p:1,t:'実験に夢中になった',f:{rika:1.5},tr:3,act:4}]},
+ {n:'入らない',h:'今学期×1.1',r:[{p:1,t:'勉強に時間を使えた',m:1.1}]}]},
+{p:'j',q:'生徒会選挙に立候補しないかと誘われた',o:[
+ {n:'立候補する',h:'60%で当選（1年間×0.9・活動実績+15）／40%で落選（活動実績+4）',r:[{p:.6,t:'当選して生徒会役員になった',m:.9,tr:3,act:15,good:1},{p:.4,t:'落選したが良い経験になった',act:4,good:1}]},
+ {n:'断る',h:'今学期×1.05',r:[{p:1,t:'いつもどおり過ごした',m:1.05}]}]},
+{p:'j',q:'大会前、部活の練習量を増やす？',o:[
+ {n:'増やす',h:'1年間×0.85、50%で好成績（活動実績+15）／50%で結果が出ず（活動実績+6）',r:[{p:.5,t:'大会で好成績を残した',m:.85,tr:3,act:15,good:1},{p:.5,t:'練習の成果は出なかった',m:.85,tr:3,act:6}]},
+ {n:'いつもどおり',h:'活動実績+3',r:[{p:1,t:'無理せず部活を続けた',act:3,good:1}]}]},
+{p:'any',min:6,q:'検定に挑戦する？',o:[
+ {n:'英検',h:'今学期から1年間、英語×1.4・70%で合格（活動実績+6）',r:[{p:.7,t:'英検に合格した',f:{eigo:1.4},tr:3,act:6},{p:.3,t:'英検は不合格だったが英語力はついた',f:{eigo:1.4},tr:3}]},
+ {n:'漢検',h:'今学期から1年間、国語×1.4・70%で合格（活動実績+5）',r:[{p:.7,t:'漢検に合格した',f:{kokugo:1.4},tr:3,act:5},{p:.3,t:'漢検は不合格だったが語彙が増えた',f:{kokugo:1.4},tr:3}]},
+ {n:'挑戦しない',h:'変化なし',r:[{p:1,t:'いつもどおり勉強した'}]}]},
+{p:'h',max:11,q:'地域ボランティアの探究プロジェクトに誘われた',o:[
+ {n:'参加する',h:'今学期×0.85・活動実績+10、30%で表彰（さらに+8）',r:[{p:.3,t:'活動が表彰された',m:.85,act:18,good:1},{p:.7,t:'地域の人と活動をやりとげた',m:.85,act:10,good:1}]},
+ {n:'参加しない',h:'今学期×1.05',r:[{p:1,t:'勉強に時間を使えた',m:1.05}]}]},
+{p:'h',min:11,max:11,tm:0,q:'部活の最後の大会まで続ける？',o:[
+ {n:'最後まで続ける',h:'今学期×0.7、60%で好成績（活動実績+15）／40%で+6',r:[{p:.6,t:'最後の大会で結果を残した',m:.7,act:15,good:1},{p:.4,t:'悔しい結果だったがやりきった',m:.7,act:6}]},
+ {n:'引退して受験に専念',h:'今学期から1年間、伸び×1.15',r:[{p:1,t:'早めに受験モードに切り替えた',m:1.15,tr:3}]}]},
+ {p:'e1',q:'放課後、どうやって過ごす？',o:[
+  {n:'友だちと外で思い切り遊ぶ',h:'活動実績+4、50%で集中力+1',r:[{p:.5,t:'外遊びで元気いっぱい集中力がついた',act:4,ap:{focus:1}},{p:.5,t:'毎日楽しく遊んだ',act:4,good:1}]},
+  {n:'おうちで本や図鑑を読む',h:'今学期から1年間、国語・生活×1.35',r:[{p:1,t:'ことばや生き物に詳しくなった',f:{kokugo:1.35,seikatsu:1.35},tr:3}]},
+  {n:'ブロックやパズルで遊ぶ',h:'50%で論理的思考+1',r:[{p:.5,t:'図形や仕組みを考える力がついた',ap:{logic:1}},{p:.5,t:'夢中になって遊んだ',good:1}]}]},
+ {p:'e1',q:'休日に図書館や科学館へ行くことになった',o:[
+  {n:'地図や歴史のコーナーへ行く',h:'今学期から1年間、生活×1.4・40%で記憶力+1',r:[{p:.4,t:'いろいろな国や昔の話に夢中になった',f:{seikatsu:1.4},ap:{mem:1},tr:3},{p:.6,t:'楽しい発見がいっぱいあった',f:{seikatsu:1.4},tr:3}]},
+  {n:'実験・工作コーナーへ行く',h:'今学期から1年間、生活×1.4・40%で数的処理+1',r:[{p:.4,t:'数や仕組みの面白さに気づいた',f:{seikatsu:1.4},ap:{num:1},tr:3},{p:.6,t:'ワクワクする体験ができた',f:{seikatsu:1.4},tr:3}]},
+  {n:'家でのんびりする',h:'今学期×1.05',r:[{p:1,t:'ゆっくり休んで元気が出た',m:1.05}]}]},
+ {p:'e2',tm:0,q:'夏休みの自由研究、どう取り組む？',o:[
+  {n:'理科の実験・観察を本格的にやる',h:'1年間、理科×1.5・50%で入賞（活動実績+8）',r:[{p:.5,t:'自由研究が入賞して自信がついた',f:{rika:1.5},tr:3,act:8},{p:.5,t:'観察を最後までやりとげた',f:{rika:1.5},tr:3}]},
+  {n:'地域の歴史や統計を調べる',h:'1年間、社会×1.5・50%で入賞（活動実績+8）',r:[{p:.5,t:'調べ学習が表彰された',f:{shakai:1.5},tr:3,act:8},{p:.5,t:'分かりやすくまとめられた',f:{shakai:1.5},tr:3}]},
+  {n:'1日で手軽に終わらせる',h:'今学期×1.15',r:[{p:1,t:'残りの時間は問題集を進めた',m:1.15}]}]},
+ {p:'e2',q:'運動会や学芸会の大きな役割を任されそうだ',o:[
+  {n:'応援団や主役に立候補する',h:'今学期×0.75、活動実績+10、45%で集中力+1',r:[{p:.45,t:'大役をやりきって集中力がついた',m:.75,act:10,ap:{focus:1}},{p:.55,t:'仲間と行事を盛り上げた',m:.75,act:10,good:1}]},
+  {n:'準備や進行の係を引き受ける',h:'今学期×0.95、活動実績+5',r:[{p:1,t:'裏方としてしっかり支えた',m:.95,act:5,good:1}]},
+  {n:'係は控えめにして勉強を優先',h:'今学期×1.1',r:[{p:1,t:'落ち着いて勉強できた',m:1.1}]}]},
+ {p:'j',q:'テストの点数を伸ばすため勉強法を見直す？',o:[
+  {n:'授業のワークを3周やり直す',h:'75%で1年間×1.25／25%で量に追われ今学期×0.85',r:[{p:.75,t:'基礎がしっかり固まった',m:1.25,tr:3},{p:.25,t:'作業になってしまい効果が薄かった',m:.85}]},
+  {n:'発展問題集に挑戦する',h:'55%で1年間×1.4／45%で空回り（今学期×0.75）',r:[{p:.55,t:'応用力がぐんと伸びた',m:1.4,tr:3},{p:.45,t:'難しすぎて消化不良になった',m:.75}]},
+  {n:'今のやり方を続ける',h:'変化なし',r:[{p:1,t:'自分のペースを守った'}]}]},
+ {p:'j',q:'今学期、特に力を入れる科目を決める',o:[
+  {n:'英語と数学を集中強化',h:'今学期、英語・数学×1.55・ほかの教科×0.8',r:[{p:1,t:'主要2教科を重点的に鍛えた',f:{eigo:1.55,math:1.55},fo:.8,tr:1}]},
+  {n:'理科と社会を一気に固める',h:'今学期、理科・社会×1.6・ほかの教科×0.8',r:[{p:1,t:'理社の知識を一気に増やした',f:{rika:1.6,shakai:1.6},fo:.8,tr:1}]},
+  {n:'全教科バランスよく進める',h:'今学期×1.05',r:[{p:1,t:'偏りなく勉強した',m:1.05}]}]},
+ {p:'h',min:10,max:11,q:'模試のあと、弱点補強の参考書を追加する？',o:[
+  {n:'新しい問題集を買ってやり切る',h:'55%で1年間×1.35／45%で消化不良（今学期×0.75）',r:[{p:.55,t:'弱点が埋まり得点力が上がった',m:1.35,tr:3},{p:.45,t:'参考書が増えすぎて中途半端になった',m:.75}]},
+  {n:'今ある教材の復習を徹底する',h:'1年間×1.1',r:[{p:1,t:'1冊を完璧に仕上げた',m:1.1,tr:3}]},
+  {n:'志望分野の専門書を読む',h:'今学期×0.9・活動実績+6・45%で言語理解+1',r:[{p:.45,t:'興味が深まり読解力も伸びた',m:.9,act:6,ap:{lang:1}},{p:.55,t:'学ぶ意欲が高まった',m:.9,act:6,good:1}]}]},
+ {p:'h',max:11,q:'高大連携や探究コンテストへの参加を勧められた',o:[
+  {n:'研究テーマを決めて挑戦する',h:'今学期×0.75・活動実績+16・40%で論理的思考+1',r:[{p:.4,t:'発表をやりきり考える力がついた',m:.75,act:16,ap:{logic:1}},{p:.6,t:'忙しいなか調査をまとめた',m:.75,act:16,good:1}]},
+  {n:'学校内の発表だけにとどめる',h:'今学期×0.95・活動実績+5',r:[{p:1,t:'無理のない範囲で取り組んだ',m:.95,act:5,good:1}]},
+  {n:'辞退して受験勉強に集中する',h:'今学期×1.12',r:[{p:1,t:'受験科目に時間を振り向けた',m:1.12}]}]}];
+const okT=(e,T)=>{const y=T/3|0;return(e.p=='any'||e.p==PER(y))&&(e.min??0)<=y&&y<=(e.max??12)&&(e.tm==null||e.tm==T%3)};
+const chEligible=(T,st)=>CHOICES.map((c,i)=>({c,i})).filter(({c})=>okT(c,T)&&!(st&&st.seenCh&&st.seenCh.includes(c.q)));
+// 出来事のバフをまとめる：悪い効果（×1未満）が重なっても合計で×0.45より下げない
+function bufF(act,k){let pg=1,pb=1;for(const b of act){const v=fval(b,k);if(v<1)pb*=v;else pg*=v}return pg*Math.max(BAD_FLOOR,pb)}
+const COND=[{n:'絶好調',d:5,p:.08},{n:'好調',d:2.5,p:.24},{n:'普通',d:0,p:.38},{n:'不調',d:-3,p:.22},{n:'絶不調',d:-6,p:.08}];
+const RT=[[25,22],[30,33],[35,41.5],[40,49.8],[45,55.8],[50,63.4],[55,71.2],[60,76.4],[65,82.5],[70,88.3],[75,93],[80,96.5],[90,99.5]];
+const COHORT=1e6;
+let R=Math.random;const rnd=()=>R();
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const todayKey=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+function hashStr(s){let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0}
+const nrm=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const cat=k=>k.includes(':')?k.split(':')[0]:k;
+const nm=k=>k.includes(':')?k.split(':')[1]:BASE[k];
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S=null,DB=null,busy=false;
+
+/* ---------- 学習スロット：[名前, 開始学年, 終了学年, 寄与（科目:下限-上限）, レア度1〜3, 関係する素質] 学年は0=小1 … 11=高3, 12=浪人 ---------- */
+const LEARN_SRC=[
+ // 小学校低学年
+ ['百マス計算',0,3,'math:4-12 rika:1-4',1,'num'],['九九の暗唱',0,1,'math:5-13',1,'mem'],['計算ドリル',0,5,'math:4-11',1,'num'],['音読カード',0,3,'kokugo:4-11',1,'lang'],
+ ['漢字ドリル',0,5,'kokugo:4-10',1,'mem'],['ひらがな・カタカナ練習',0,0,'kokugo:4-11',1,'mem'],['絵日記',0,1,'kokugo:3-9 shakai:1-4',1,'lang'],['しりとり・言葉遊び',0,2,'kokugo:3-8',1,'lang'],
+ ['アサガオの観察日記',0,1,'bio:4-10 kokugo:1-3',1,'focus'],['虫とり・自然観察',0,3,'bio:3-10',1,'mem'],['生き物の飼育',0,5,'bio:4-10',1,'focus'],['ブロック遊び',0,2,'math:3-8 rika:1-4',1,'logic'],
+ ['折り紙',0,2,'math:2-7',1,'logic'],['知育パズル',0,3,'math:3-9',1,'logic'],['時計とお金の計算',0,2,'math:3-9 shakai:1-4',1,'num'],['買い物でおつり計算',0,3,'math:3-8',1,'num'],
+ ['英語の歌と絵本',2,4,'eigo:3-9 kokugo:1-3',1,'lang'],['英語のアニメを見る',2,6,'eigo:2-8',1,'lang'],['地球儀を回す',0,5,'gg:3-9',1,'mem'],['都道府県パズル',1,4,'gg:5-12',1,'mem'],
+ ['料理のお手伝い',0,5,'math:2-6 chem:2-7',1,'focus'],['習字教室',0,6,'kokugo:3-8',1,'focus'],['詩の暗唱',0,5,'kokugo:3-9',1,'mem'],['漢字かるた',0,4,'kokugo:3-9',1,'mem'],
+ ['公文式の教室',0,6,'math:5-13 kokugo:2-6',2,'num'],['そろばん教室',0,4,'math:6-15',2,'num'],['英会話スクール',2,8,'eigo:5-13',2,'lang'],['科学館の実験ショー',0,5,'rika:5-12',2,'logic'],
+ // いつでも
+ ['読書',0,12,'kokugo:4-11 eigo:1-4',1,'lang'],['図書館通い',0,8,'kokugo:3-9 shakai:1-5 rika:1-5',1,'lang'],['図鑑を読みふける',0,5,'rika:4-11 kokugo:1-4',1,'mem'],['通信教育の教材',0,11,'kokugo:2-7 math:2-7 eigo:1-5',1,'focus'],
+ ['夏休みの宿題を7月中に',0,11,'all:2-5',1,'focus'],['博物館めぐり',0,9,'rika:3-9 shakai:3-9',2,'mem'],['家族旅行で史跡めぐり',0,11,'jh:3-10 gg:2-6',1,'mem'],['将棋・オセロ',0,9,'math:2-8',1,'logic'],
+ ['ニュースを家族で見る',2,12,'shakai:3-8 kokugo:1-4',1,'lang'],['家庭教師',3,12,'weak:7-16',2,'focus'],['苦手単元の総復習',6,12,'weak:7-15',1,'focus'],['得意科目をとことん',3,12,'strong:7-16',1,'focus'],
+ ['神授業に出会う',2,12,'any:14-30',3,'focus'],['ゾーンに入った1週間',2,12,'all:5-12',3,'focus'],['天才的なひらめき',2,12,'math:12-26',3,'logic'],['人生を変える1冊',2,12,'kokugo:12-26 shakai:3-8',3,'lang'],
+ // 小学校中・高学年
+ ['学習まんが「日本の歴史」',2,7,'jh:5-13 kokugo:1-4',1,'mem'],['学習まんが「科学のふしぎ」',2,6,'rika:4-11',1,'logic'],['理科実験キット',2,7,'rika:4-11',1,'logic'],['自由研究',1,6,'rika:4-12',1,'logic'],
+ ['星座早見盤で星さがし',2,6,'geo:3-9',1,'mem'],['天体観測',2,9,'geo:4-10',1,'focus'],['植物採集と押し花',1,5,'bio:3-9',1,'mem'],['郷土の歴史を調べる',2,5,'jh:3-9 kokugo:1-4',1,'lang'],
+ ['地図帳をながめる',2,6,'gg:4-11',1,'mem'],['読書感想文',0,8,'kokugo:4-10',1,'lang'],['作文コンクール',2,8,'kokugo:5-13',2,'lang'],['計算コンテスト',2,6,'math:5-12',1,'num'],
+ ['漢検に挑戦',2,11,'kokugo:5-12',1,'mem'],['数検に挑戦',4,11,'math:5-12',1,'num'],['英検に挑戦',4,11,'eigo:5-12',1,'mem'],['プログラミング教室',2,9,'math:3-9 joho:6-14',2,'logic'],
+ ['中学受験塾の授業',3,5,'math:6-15 kokugo:5-12 rika:4-11 shakai:4-11',2,'focus'],['受験算数の特訓',3,5,'math:7-16',1,'logic'],['算数オリンピック対策',3,5,'math:12-26',3,'logic'],['中学入試の過去問',5,5,'math:4-10 kokugo:4-10 rika:3-9 shakai:3-9',1,'focus'],
+ ['塾の夏期講習',3,11,'math:4-10 kokugo:3-8 eigo:3-8',2,'focus'],['新聞の切り抜き',4,11,'shakai:4-10 kokugo:3-8',1,'lang'],['電子工作',3,9,'phy:4-11 joho:2-6',1,'logic'],
+ // 中学
+ ['英単語帳',6,12,'eigo:5-13',1,'mem'],['英文法の問題集',6,12,'eigo:4-12',1,'logic'],['英語の音読・シャドーイング',6,12,'eigo:5-12',1,'lang'],['英語の多読',6,12,'eigo:4-11 kokugo:1-4',1,'lang'],
+ ['洋画を字幕で観る',6,12,'eigo:3-9',1,'lang'],['単語アプリで隙間学習',6,12,'eigo:4-10',1,'mem'],['数学の問題集を1周',6,8,'math:5-13',1,'num'],['図形の証明問題',6,8,'math:4-12',1,'logic'],
+ ['計算トレーニング',6,11,'math:4-10',1,'num'],['理科の一問一答',6,8,'rika:4-11',1,'mem'],['社会の暗記カード',6,8,'shakai:5-12',1,'mem'],['定期テストの一夜漬け',6,11,'kokugo:2-6 math:2-6 eigo:2-6 rika:2-6 shakai:2-6',1,'mem'],
+ ['定期テストの2週間計画',6,11,'kokugo:3-8 math:3-8 eigo:3-8 rika:3-8 shakai:3-8',1,'focus'],['ノートのまとめ直し',6,12,'rika:3-8 shakai:3-8',1,'mem'],['学校の補習',6,11,'math:3-8 eigo:3-8',1,'focus'],['友達と勉強会',6,11,'math:2-8 rika:2-8 eigo:2-6',1,'logic'],
+ ['授業動画で予習',6,12,'math:3-10 rika:3-9',1,'logic'],['自習室にこもる',6,12,'kokugo:2-6 math:3-9 eigo:3-9',1,'focus'],['集団塾の授業',6,8,'math:4-10 eigo:4-10 kokugo:2-7 rika:2-7 shakai:2-7',2,'focus'],['個別指導塾',6,11,'weak:5-12 math:3-8',2,'focus'],
+ ['高校入試の過去問',8,8,'kokugo:3-9 math:3-9 eigo:3-9 rika:3-9 shakai:3-9',1,'focus'],['歴史小説にハマる',6,12,'jh:4-11 wh:2-6 kokugo:3-8',1,'lang'],['天気図を毎日つける',6,9,'geo:4-10',1,'focus'],['ロボット製作',6,11,'phy:3-9 joho:3-9 math:2-6',1,'logic'],
+ ['パソコン部の活動',6,11,'joho:5-12 math:2-6',1,'logic'],['ディベートの練習',6,11,'kokugo:4-10 shakai:3-8',1,'logic'],['時事ニュースを要約',7,12,'shakai:4-10 kokugo:2-6',1,'lang'],['模試の解き直し',7,12,'all:2-7',1,'logic'],
+ ['早朝の朝勉',6,12,'all:2-5',1,'focus'],['塾のトップクラス授業',6,11,'math:7-16 eigo:6-14',3,'logic'],
+ // 高校
+ ['網羅系参考書（チャート式）',9,12,'m1:6-14 m2:5-12',1,'logic'],['基礎問題の精講',9,12,'m1:5-12 m2:5-12',1,'num'],['数学の上級演習書',10,12,'m1:6-14 m2:7-16',2,'logic'],['数学の過去問演習',11,12,'m1:6-14 m2:6-14',2,'logic'],
+ ['微分積分の計算練習',10,12,'m2:5-12',1,'num'],['確率・場合の数の特訓',9,12,'m1:6-13',1,'logic'],['ベクトルと数列の特訓',10,12,'m2:6-13',1,'logic'],['英単語帳を10周',9,12,'eigo:5-13',1,'mem'],
+ ['英文解釈の参考書',10,12,'eigo:6-14',2,'logic'],['長文読解の問題集',10,12,'eigo:5-13',1,'lang'],['リスニングの毎日練習',9,12,'eigo:4-11',1,'focus'],['英作文の添削指導',10,12,'eigo:5-12 kokugo:1-3',2,'lang'],
+ ['古文単語帳',9,12,'kokugo:4-11',1,'mem'],['漢文句形の暗記',9,12,'kokugo:4-10',1,'mem'],['現代文の読解問題集',9,12,'kokugo:4-12',1,'logic'],['新書で評論を読む',9,12,'kokugo:4-10 shakai:1-4',1,'lang'],
+ ['小論文の練習',10,12,'kokugo:5-12 shakai:2-6',1,'lang'],['物理の解法パターン集',9,12,'phy:7-16 m2:1-4',1,'logic'],['物理の重要問題集',10,12,'phy:7-16',2,'logic'],['化学の分厚い参考書',10,12,'chem:7-16',2,'mem'],
+ ['化学の問題集',9,12,'chem:6-14',1,'num'],['有機化学の構造決定',10,12,'chem:6-14',1,'logic'],['生物の図説をながめる',9,12,'bio:5-13',1,'mem'],['生物の論述対策',10,12,'bio:6-14 kokugo:1-3',1,'lang'],
+ ['地学の図表で総復習',9,12,'geo:6-14',1,'mem'],['理科基礎の一問一答',9,12,'kiso:5-12',1,'mem'],['理科基礎の共テ演習',11,12,'kiso:6-13',1,'focus'],['世界史の講義本',9,12,'wh:6-14',1,'lang'],
+ ['世界史の一問一答',10,12,'wh:6-14',1,'mem'],['日本史の講義本',9,12,'jh:6-14',1,'lang'],['日本史の一問一答',10,12,'jh:6-14',1,'mem'],['日本史の史料問題',10,12,'jh:5-12 kokugo:1-3',1,'lang'],
+ ['地理の統計データ読み',10,12,'gg:6-14',1,'num'],['地理の白地図作業',9,12,'gg:5-12',1,'mem'],['世界史の年表づくり',9,12,'wh:5-12',1,'mem'],['情報Iの教科書を一周',9,12,'joho:6-14',1,'logic'],
+ ['Pythonでプログラミング演習',9,12,'joho:6-14 m1:1-4',1,'logic'],['情報の共テ模試演習',11,12,'joho:6-13',1,'focus'],['共通テストの過去問',11,12,'kokugo:3-9 m1:3-9 m2:3-9 eigo:3-9 joho:2-7',1,'focus'],['二次試験の過去問',11,12,'kokugo:3-10 eigo:4-11 math:4-11',2,'logic'],
+ ['予備校の講習',9,12,'math:4-11 eigo:4-11 kokugo:3-8',2,'focus'],['看板講師の名物授業',10,12,'math:8-20 eigo:8-20',3,'logic'],['赤本の研究',11,12,'all:3-8',1,'logic'],['自習室で12時間',11,12,'all:3-9',2,'focus'],
+ ['学校の朝テスト',9,12,'eigo:3-9 kokugo:2-6',1,'mem'],['友人と教え合い',9,12,'m1:3-9 m2:3-9 rika:3-9',1,'logic'],['模試の復習ノート',9,12,'all:3-8',1,'logic'],['学習計画の立て直し',9,12,'all:2-6',1,'focus'],
+ // 浪人
+ ['予備校の本科授業',12,12,'all:5-12',1,'focus'],['予備校の寮で缶詰め',12,12,'all:7-15',2,'focus'],['チューターとの面談',12,12,'weak:7-15',1,'focus'],
+ ['力学の運動方程式特訓',9,12,'phy:6-14',1,'logic'],
+ ['電磁気学の法則整理',10,12,'phy:6-14 m2:1-4',1,'logic'],
+ ['波動と光学の作図演習',10,12,'phy:7-16',2,'num'],
+ ['化学反応式とモル計算',9,12,'chem:6-14',1,'num'],
+ ['無機化学の暗記ノート',10,12,'chem:5-13',1,'mem'],
+ ['理論化学の難問演習',10,12,'chem:7-16',2,'logic'],
+ ['生物の一問一答ドリル',9,12,'bio:5-12',1,'mem'],
+ ['遺伝・代謝の計算問題',10,12,'bio:6-14',1,'num'],
+ ['生物の実験考察問題集',10,12,'bio:7-16',2,'logic'],
+ ['地学の天体・地震波計算',9,12,'geo:6-14',1,'num'],
+ ['地質年代と気象の暗記カード',9,12,'geo:5-12',1,'mem'],
+ ['地学の考察問題対策',10,12,'geo:7-16',2,'logic'],
+ ['世界史のタテとヨコの整理',10,12,'wh:6-14',1,'logic'],
+ ['世界史の文化史・地図演習',10,12,'wh:7-15',2,'mem'],
+ ['日本史のテーマ史整理',10,12,'jh:6-14',1,'logic'],
+ ['日本史の論述・時代背景演習',10,12,'jh:7-15 kokugo:1-3',2,'lang'],
+ ['地形と気候のメカニズム整理',9,12,'gg:5-13',1,'logic'],
+ ['世界の産業と地誌まとめ',9,12,'gg:5-12',1,'mem'],
+ ['地理のグラフ・写真読み取り',10,12,'gg:7-16',2,'num'],
+ ['理科基礎の教科書まとめ',9,12,'kiso:5-12',1,'mem'],
+ ['理科基礎の計算・グラフ練習',9,12,'kiso:5-12',1,'num'],
+ ['理科基礎の模試過去問',10,12,'kiso:6-14',2,'focus'],
+ ['アルファベットの書き取り',0,2,'kokugo:2-5 eigo:3-8',1,'mem'],
+ ['フォニックスと発音あそび',0,3,'kokugo:1-3 eigo:3-9',1,'lang'],
+ ['まちたんけんと地図づくり',0,2,'gg:4-10 kokugo:1-3',1,'focus'],
+ ['商店街たんけんと社会見学',0,2,'shakai:4-10',1,'focus'],
+ ['むかしの道具しらべ',0,3,'jh:4-10',1,'mem'],
+ ['季節の行事と日本のくらし',0,3,'shakai:3-9 kokugo:1-4',1,'mem'],
+ ['かぞくでニュースと天気予報',0,3,'shakai:3-8 rika:1-4',1,'lang'],
+ ['はじめてのこども新聞',1,4,'kokugo:4-10 shakai:3-8',2,'lang'],
+ ['タイピング練習',5,9,'joho:4-11',1,'focus'],
+ ['スクラッチでゲーム作り',4,8,'joho:5-12 math:2-5',1,'logic'],
+ ['表計算ソフトの関数入門',6,9,'joho:5-12 math:2-6',1,'num'],
+ ['情報モラルとネットリテラシー',6,9,'joho:4-10 shakai:2-5',1,'lang'],
+ ['アルゴリズムとフローチャート',6,10,'joho:6-14',2,'logic'],
+ ['中学生の理科研究発表',6,8,'rika:5-13 kokugo:1-4',2,'logic'],
+ ['共通テストの予想問題パック',11,12,'all:3-8',1,'focus'],
+ ['情報Iの統計・データ分析',9,12,'joho:6-14 m1:2-5',1,'num'],
+ ['面接・小論文の時事対策',11,12,'kokugo:4-10 shakai:2-6',1,'lang'],
+ ['志望校の過去問を年度別に制覇',12,12,'all:5-13',1,'logic'],
+ ['毎日10時間の演習ルーティン',12,12,'all:6-13',1,'focus'],
+ ['浪人仲間と朝テスト勝負',12,12,'weak:6-14 strong:3-8',1,'logic'],
+ ['基礎教科書の総ざらい',12,12,'weak:8-16',1,'focus'],
+ ['冠模試の復習と弱点補強',12,12,'all:4-10 weak:4-10',2,'logic'],
+ ['本番直前の総仕上げ合宿',12,12,'all:8-18',3,'focus'],
+ ['絵本の読み聞かせ100冊',0,2,'kokugo:10-20 shakai:3-7',3,'lang']];
+const LEARN=LEARN_SRC.map(([n,y0,y1,s,r,a],i)=>({i,n,y0,y1,r,a,c:s.split(' ').map(x=>{const[k,v]=x.split(':');const[lo,hi]=v.split('-').map(Number);return{k,lo,hi}})}));
+const LW=[0,1,.38,.1],LRN=['','','レア','激レア'];
+const SPEC={phy:['物理','物理基礎','rika'],chem:['化学','化学基礎','rika'],bio:['生物','生物基礎','rika'],geo:['地学','地学基礎','rika'],wh:['世界史',null,'shakai'],jh:['日本史',null,'shakai'],gg:['地理',null,'shakai']};
+function lExp(st,k,act){const has=x=>act.includes(x);
+ if(k=='all')return act;if(k=='any')return[pick(act)];
+ if(k=='weak'||k=='strong'){const s=[...act].sort((a,b)=>effK(st,a)-effK(st,b));return[k=='weak'?s[0]:s[s.length-1]]}
+ if(k=='math')return act.filter(x=>x=='math'||x=='m1'||x=='m2');
+ if(k=='m1'||k=='m2')return has(k)?[k]:has('math')?['math']:[];
+ if(k=='rika')return has('rika')?['rika']:has('seikatsu')?['seikatsu']:act.filter(x=>cat(x)=='sci'||cat(x)=='kiso');
+ if(k=='shakai')return has('shakai')?['shakai']:has('seikatsu')?['seikatsu']:act.filter(x=>cat(x)=='soc');
+ if(k=='kiso')return has('rika')?['rika']:has('seikatsu')?['seikatsu']:act.filter(x=>cat(x)=='kiso');
+ const sp=SPEC[k];if(sp){const a=sp[0]&&('sci:'+sp[0]),b=sp[1]&&('kiso:'+sp[1]),c=sp[2]=='shakai'?'soc:'+sp[0]:null;
+  if(c&&has(c))return[c];if(a&&has(a))return[a];if(b&&has(b))return[b];return has(sp[2])?[sp[2]]:has('seikatsu')?['seikatsu']:[]}
+ return has(k)?[k]:[]}
+const lPoolC=new Map();
+function lPool(st,y,act){const key=y+'|'+act.join();let p=lPoolC.get(key);if(!p){p=LEARN.filter(L=>L.y0<=y&&y<=L.y1&&L.c.some(c=>['all','any','weak','strong'].includes(c.k)||lExp(st,c.k,act).length));lPoolC.set(key,p);if(lPoolC.size>400)lPoolC.clear()}return p}
+function lPick(p,W){W=W||LW;const tw=p.reduce((s,L)=>s+W[L.r],0);let u=rnd()*tw;for(const L of p){u-=W[L.r];if(u<0)return L}return p[p.length-1]}
+// RUSH：完全ランダムで突入（学期ごと4%、フリーズは0.5%）。3学期1セット、セット終了ごとに50%で継続。継続2回目からは超RUSH
+// 上位の伸び悩み：プレイヤーの偏差値が65を超えると、超えた分だけ伸びが鈍る（偏差値85で約-24%）
+const TOP_DAMP=.12;
+const P_RUSH=.04,P_FRZ=.005,RUSH_SET=3,RUSH_CONT=.5,LWR=[0,1,1,.4];
+const rushM=c=>c>=2?1.45:1.25;
+// RUSHの出やすさ：直前の総合偏差値で補正（逆転要素）。偏差値30で×1.5、50で×1.0、70以上で×0.5。同級生は補正なし
+const RUSH_ADJ=.25,rushF=st=>st.zNow==null?1:clamp(1-RUSH_ADJ*st.zNow,.5,1.5);
+function rushPre(st){let fr=false,stt=false;const rf=rushF(st);if(!st.rush){if(rnd()<P_FRZ*rf){fr=true;stt=true}else if(rnd()<P_RUSH*rf)stt=true;if(stt)st.rush={left:RUSH_SET,cont:0}}return{fr,stt}}
+function rushPost(st,info){const R=st.rush;if(!R)return null;const o={on:true,st:info.stt,fr:info.fr,cont:R.cont,m:rushM(R.cont),res:null};R.left--;
+ if(R.left<=0){if(rnd()<RUSH_CONT){R.cont++;R.left=RUSH_SET;o.res=R.cont>=2&&R.cont==2?'super':'cont'}else{st.rush=null;o.res='end'}}o.left=st.rush?st.rush.left:0;o.next=st.rush?st.rush.cont:null;return o}
+const DUPM=[0,1,2.4,4.5],NREEL=3,P_DUP_ASSIST=.0085;
+
+// 成長期：12年間（36学期）の伸びの合計はどの型・どの時期でも同じで、伸びる時期だけが違う。成長期は平均より速く、それ以外はやや遅い
+// ピーク後は伸びた勢いの40%が残る（早熟型がその後ずっと右肩下がりにならないように）
+const G_KEEP=.4;
+const gShape=(gw,gp,x)=>{const e=Math.exp(-((x-gp)**2)/(2*GW[gw].s**2));return x<=gp?e:G_KEEP+(1-G_KEEP)*e};
+const gMeanC={};const gMean=(gw,gp)=>gMeanC[gw+'_'+gp]??=(()=>{let t=0;for(let T=0;T<36;T++)t+=gShape(gw,gp,(T/3|0)+((T%3)-1)/3);return t/36})();
+function growthAt(gw,gp,x){return Math.max(.45,1+GW[gw].a*(gShape(gw,gp,x)-gMean(gw,gp)))}
+function growth(gw,gp){return YN.map((_,y)=>growthAt(gw,gp,y))}
+const tx=T=>(T/3|0)+((T%3)-1)/3;
+function active(st,y){if(y<=1)return['kokugo','math','seikatsu'];if(y<=8)return['kokugo','math','eigo','rika','shakai'];if(y==9)return['kokugo','m1','m2','eigo','rika','shakai','joho'];return['kokugo','m1','m2','eigo','joho',...st.sel]}
+function bmul(k,y){const c=cat(k);if(c=='eigo'&&y<6)return .6+.1*(y-2);if(c=='sci'||c=='soc')return 1.5;if(c=='kiso')return 1.2;if(c=='m2')return 1.3;if(c=='joho')return 1.1;return 1}
+function trans(st,y){const v=st.vals,a=st.apt;
+ if(y>=2&&v.seikatsu!=null){v.rika=v.seikatsu*.5;v.shakai=v.seikatsu*.5;delete v.seikatsu;v.eigo=0}
+ if(y>=9&&v.math!=null){v.m1=v.math;v.m2=v.math*.55;delete v.math;v.joho=0}
+ if(y>=10&&v.rika!=null){for(const k of st.sel){const c=cat(k);v[k]=c=='soc'?v.shakai*.55:c=='kiso'?v.rika*.7:v.rika*.55;a[k]=(c=='soc'?a.shakai:a.rika)*Math.exp(nrm()*.1)}delete v.rika;delete v.shakai}}
+// 素質：共通の地力 g〜正規分布(平均3, σ0.8) ＋ 素質ごとの個性 正規分布(σ0.6) を四捨五入して1〜5（プレイヤーも同級生も同じ出方）
+const AP_G=.8,AP_I=.6;
+function makeAp(base,spec){const g=base??3+AP_G*nrm();const ap={};for(const a of APT)ap[a.k]=spec&&spec[a.k]!=null?spec[a.k]:clamp(Math.round(g+AP_I*nrm()),1,5);return ap}
+function student(ap,gw,gp){const a={};for(const k of ['kokugo','math','seikatsu','eigo','rika','shakai','joho'])a[k]=Math.exp(nrm()*.1);a.m1=a.math;a.m2=a.math*Math.exp(nrm()*.06);const st={ap,gw,gp,apt:a,vals:{},sel:[],buffs:[],pol:'bal',act:0};
+ // 入学前の学力（幼児期の積み上げ）：最初の数学期で偏差値が極端に振れないための下地
+ for(const k of['kokugo','math','seikatsu'])st.vals[k]=Math.round(PRE_V*muAt(effL(st,k))*a[k]*Math.exp(.15*nrm()));return st}
+const PRE_V=120;
+const fcat=(f,c)=>f[c]??(c=='m1'||c=='m2'?f.math:c=='sci'||c=='kiso'?f.rika:c=='soc'?f.shakai:(c=='rika'||c=='shakai')?f.seikatsu:undefined);
+const fval=(b,k)=>b.f?(b.f[k]??fcat(b.f,cat(k))??b.fo??1):b.m;
+const effK=(st,k)=>muAt(effL(st,k))*st.apt[k];
+function apAdd(st,d){let capped=false;for(const a in d){const b=st.ap[a];st.ap[a]=clamp(b+d[a],1,5);if(b==st.ap[a])capped=true}return capped}
+const addBuff=(st,T,o,t)=>st.buffs.push({m:o.m,f:o.f,fo:o.fo,from:T+(o.off||0),to:T+(o.off||0)+(o.tr||1)-1,t});
+function resolve(st,T,ce,oi){const y=T/3|0;trans(st,y);const o=ce.o[oi];let u=rnd(),r=o.r[o.r.length-1];for(const x of o.r){if(u<x.p){r=x;break}u-=x.p}
+ const capped=r.ap?apAdd(st,r.ap):false;if(r.act)st.act=Math.min(100,(st.act||0)+r.act);
+ for(const fx of r.fx||[])addBuff(st,T,fx,r.t);
+ if(r.m||r.f)addBuff(st,T,r,r.t);
+ if(r.weak){const ks=active(st,y),e=ks.map(k=>effK(st,k)),avg=e.reduce((a,b)=>a+b,0)/e.length,f={};ks.forEach((k,i)=>f[k]=e[i]<avg?r.weak:r.strong);addBuff(st,T,{f,fo:1,tr:r.tr},r.t)}
+ return{q:ce.q,a:o.n,t:r.t+(capped?'（すでに上限で変化なし）':''),g:r.good?true:!(r.bad||(r.m??1)<1&&!r.ap)}}
+function roll(st,T){const y=T/3|0;trans(st,y);const g={},aw=[],evs=[];let u=rnd(),tc=2;for(let i=0;i<TC.length;i++){if(u<TC[i].p){tc=i;break}u-=TC[i].p}const pl=POL[st.pol||'bal'];const m=growthAt(st.gw,st.gp,tx(T))*TC[tc].m*pl.m;
+ const seen=st.seenEv||(st.seenEv=[]),badP=(P_BAD+pl.bad)*(st.lastBad!=null&&T-st.lastBad<=2?BAD_AFTER:1);
+ for(const good of[1,0])if(rnd()<(good?P_GOOD:badP)){const pool=EVENTS.filter(e=>e.g==good&&okT(e,T)&&!seen.includes(e.t));if(pool.length){const e=pick(pool);evs.push(e);seen.push(e.t);if(!good)st.lastBad=T}}
+ const capped=[];
+ for(const ev of evs){if(ev.act)st.act=Math.min(100,(st.act||0)+ev.act);if(ev.ap&&apAdd(st,ev.ap))capped.push(ev.t);if(ev.m||ev.f)addBuff(st,T,ev,ev.t)}
+ st.buffs=st.buffs.filter(b=>b.to>=T);
+ const act=st.buffs.filter(b=>b.from<=T);
+ const ks=active(st,y),mul={},base={};const dmp=st.zNow!=null?clamp(1-TOP_DAMP*(st.zNow-1.5),.7,1):1;
+ for(const k of ks){let r=1;if(rnd()<.012+.006*st.ap.focus){r=2;aw.push(k)}
+  mul[k]=bmul(k,y)*m*st.apt[k]*r*bufF(act,k)*(k.includes(':')?MATCH[matchLv(st,k)].m:1)*(st.env||1)*(st.boost||1)*dmp;
+  base[k]=Math.max(0,Math.round(3.2*muAt(effL(st,k))*(1+.25*nrm())*mul[k]));g[k]=base[k]}
+ // 学習スロット：リールごとに学習内容を引き、寄与する教科ごとに上昇幅の中から素質に応じて値を決める
+ const ri=rushPre(st),rm=st.rush?rushM(st.rush.cont):1;
+ const pool=lPool(st,y,ks),rl=[];for(let i=0;i<NREEL;i++)rl.push(lPick(pool,st.rush?LWR:LW));
+ if(ri.fr){const top=Math.max(...pool.map(L=>L.r));rl[0]=lPick(pool.filter(L=>L.r==top))}
+ // ダブルのアシスト：3つとも違うとき、まれに3つ目を1つ目か2つ目に揃える（学習の種類が増えてもダブルの頻度を保つ。激レアは対象外）
+ if(rl[0]!==rl[1]&&rl[2]!==rl[0]&&rl[2]!==rl[1]&&rnd()<P_DUP_ASSIST){const c=[rl[0],rl[1]].filter(x=>x.r<3);if(c.length)rl[2]=pick(c)}
+ const cnt=new Map();for(const L of rl)cnt.set(L,(cnt.get(L)||0)+1);const lg=[];
+ for(const[L,n]of cnt){const d={},seen=new Set();
+  for(const c of L.c)for(const k of lExp(st,c.k,ks)){if(seen.has(k))continue;seen.add(k);
+   const lv=L.a?.5*effL(st,k)+.5*st.ap[L.a]:effL(st,k),q=clamp(.15+.7*(lv-1)/4+.2*nrm(),0,1);
+   const x=Math.max(0,Math.round((c.lo+(c.hi-c.lo)*q)*DUPM[n]*rm*mul[k]));d[k]=x;g[k]+=x}
+  lg.push({i:L.i,n,g:d})}
+ for(const k of ks)st.vals[k]=(st.vals[k]||0)+g[k];
+ const rush=rushPost(st,ri);
+ return{g,aw,evs,capped,tc,rl:rl.map(L=>L.i),lg,base,rush}}
+function rsel(bun){const sh=a=>[...a].sort(()=>rnd()-.5);return bun?[...sh(SOC).slice(0,2).map(s=>'soc:'+s),...sh(KISO).slice(0,2).map(s=>'kiso:'+s)]:[...sh(SCI).slice(0,2).map(s=>'sci:'+s),'soc:'+pick(SOC)]}
+function wt(k,y){if(y<10)return 1;return{kokugo:2,eigo:2,kiso:.5}[cat(k)]??1}
+function compOf(v,cs,y){let s=0,w=0;for(const k in v){const c=cs[cat(k)];if(!c)continue;const ww=wt(k,y);s+=ww*(v[k]-c.m)/c.s;w+=ww}return w?s/w:0}
+function stat(a){const m=a.reduce((s,x)=>s+x,0)/a.length;return{m,s:Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length)||1}}
+function simPop(N){const snaps=[],gs=[];for(let T=0;T<NP;T++){snaps.push([]);gs.push({})}
+ for(let i=0;i<N;i++){
+  const st=student(makeAp(null),Math.floor(rnd()*5),Math.floor(rnd()*12));st.sel=rsel(rnd()<.5);
+  for(let T=0;T<NP;T++){if(rnd()<P_CH){const el=chEligible(T,st);if(el.length){const x=pick(el);(st.seenCh||(st.seenCh=[])).push(x.c.q);resolve(st,T,x.c,Math.floor(rnd()*x.c.o.length))}}const r=roll(st,T);for(const k in r.g)(gs[T][cat(k)]||(gs[T][cat(k)]=[])).push(r.g[k]);snaps[T].push({...st.vals})}}
+ const pop={cat:[],comp:[],gain:gs.map(o=>{const r={};for(const c in o)r[c]=stat(o[c]);return r})};
+ for(let T=0;T<NP;T++){const acc={};for(const v of snaps[T])for(const k in v)(acc[cat(k)]||(acc[cat(k)]=[])).push(v[k]);
+  const cs={};for(const c in acc)cs[c]=stat(acc[c]);pop.cat.push(cs);pop.comp.push(stat(snaps[T].map(v=>compOf(v,cs,T/3|0))))}
+ return pop}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+// 学年内偏差値 → 模試偏差値（受験生母集団は上位層が厚いので、模試偏差値60を超える部分は伸びにくい）
+const MSH_K=60,MSH_C=.6;
+const msh=d=>{const L=50+10*((d-50)/10-.6)/.7;return clamp(L>MSH_K?MSH_K+(L-MSH_K)*MSH_C:L,20,90)};
+function rateFromDev(d){if(d<=RT[0][0])return Math.max(3,RT[0][1]-(RT[0][0]-d)*1.5);for(let i=1;i<RT.length;i++)if(d<=RT[i][0]){const[a,b]=RT[i-1],[c,e]=RT[i];return b+(e-b)*(d-a)/(c-a)}return 99.5}
+const judge=d=>d>=6?'A':d>=3?'B':d>=-1?'C':d>=-5?'D':'E';
+const RK=[['S',70],['A',62],['B',55],['C',45],['D',38],['E',-1e9]];
+const rank=d=>RK.find(r=>d>=r[1])[0];
+const badge=d=>{const r=rank(d);return`<span class="rk r${r}">${r}</span>`};
+
+function newGame(o,daily){o=o||{};R=daily?mulberry(hashStr('jk-'+todayKey())):Math.random;const spec=o.ap||{};const hide={ap:Object.fromEntries(APT.map(a=>[a.k,spec[a.k]==null])),gr:o.gw==null||o.gp==null};
+ const st=student(makeAp(null,spec),o.gw??Math.floor(rnd()*5),o.gp??Math.floor(rnd()*12));
+ return Object.assign(st,{ap0:{...st.ap},v:2,pend:null,sch:{},env:1,boost:1.15,daily:daily?todayKey():null,phase:'year',hide,y:0,hist:[],bunri:null,pop:simPop(1000),offers:null,rer:3,tgt:{N:null,P:null},ex:{},final:undefined,draft:{bun:null,sel:[]}})}
+function last(){return S.hist[S.hist.length-1]}
+function sdev(k){const h=last();return h.devs[k]??50}
+function ktSubs(){const L=[['kokugo',200],['m1',100],['m2',100],['eigo',200],['joho',100]];for(const k of S.sel)L.push([k,cat(k)=='kiso'?50:100]);return L}
+// 私立一般：文系 国語・英語・社会（得意な1科目）／理系 数学・英語・理科（得意な1科目）各100点
+function secSubs(){const bun=S.bunri=='bun',c=bun?'soc':'sci';const best=S.sel.filter(k=>cat(k)==c).sort((a,b)=>sdev(b)-sdev(a))[0];return bun?['kokugo','eigo',best]:['math','eigo',best]}
+// 国公立二次：文系 国語200・数学100・社会1科目100・英語200／理系 国語100・数学200・理科2科目各50・英語200。東大は文系 国120・数80・社会2科目各60・英120／理系 国80・数120・理科2科目各60・英120で共テは110点に圧縮
+const isTodai=u=>u.t=='N'&&u.u=='東京';
+function nSubs(u){const bun=S.bunri=='bun',T=isTodai(u);const two=S.sel.filter(k=>cat(k)==(bun?'soc':'sci')).sort((a,b)=>sdev(b)-sdev(a));
+ if(bun)return T?[['kokugo',120],['math',80],[two[0],60],[two[1],60],['eigo',120]]:[['kokugo',200],['math',100],[two[0],100],['eigo',200]];
+ return T?[['kokugo',80],['math',120],[two[0],60],[two[1],60],['eigo',120]]:[['kokugo',100],['math',200],[two[0],50],[two[1],50],['eigo',200]]}
+const dvOf=k=>k=='math'?(sdev('m1')+sdev('m2'))/2:sdev(k);
+const nmx=k=>k=='math'?'数学':nm(k);
+// 共テの換算点：難しい大学ほど共テを強く圧縮する（偏差値45以下は1000点そのまま→65以上は300点）。東大は110点
+const ktX=u=>isTodai(u)?110:Math.round(1000*clamp(1-(u.dev-45)*.035,.3,1)/10)*10;
+const s2Full=u=>nSubs(u).reduce((s,[,f])=>s+f,0);
+function pred(){const kt=ktSubs();const rate=kt.reduce((s,[k,f])=>s+f*rateFromDev(msh(sdev(k))),0)/1000;const sec=secSubs().reduce((s,k)=>s+msh(dvOf(k)),0)/3;
+ const ns=T=>{const L=nSubs({t:'N',u:T?'東京':''});return L.reduce((s,[k,f])=>s+f*msh(dvOf(k)),0)/L.reduce((s,[,f])=>s+f,0)};return{rate,sec,nsec:ns(false),nsecT:ns(true),dev:msh(last().dev)}}
+const natDiff=(u,P)=>{const X=ktX(u),S2=s2Full(u),w=X/(X+S2);return w*(P.rate-u.rate)+(1-w)*2*((isTodai(u)?P.nsecT:P.nsec)-u.dev)};
+const priDiff=(u,P)=>2*(P.sec-u.dev);
+const uname=u=>`${u.u}大`;
+const fac=u=>{let b=u.f.replace(/（.*$/,''),pa=u.f.slice(b.length);if(/２部$/.test(b))b=b.slice(0,-2)+'学部（２部）';else if(!/(類|学群|学域|学類|課程|学環|学府|学部)$/.test(b))b+='学部';const s=b+pa+(u.g?'（'+u.g+'）':'');const o=(s.match(/（/g)||[]).length-(s.match(/）/g)||[]).length;return s+'）'.repeat(Math.max(0,o))};
+const kname=u=>u.k==7?{医:'医学',歯:'歯学',薬:'薬学',保:'看護・医療技術'}[u.sub]||KN[7]:KN[u.k];
+const KN=['文・人文','社会・国際','法・政治','経済・経営・商','理','工','農','医・歯・薬・保健'];
+const FIELDS=[{n:'文学・人文',k:0},{n:'社会・国際',k:1},{n:'法学・政治',k:2},{n:'経済・経営・商',k:3},{n:'理学',k:4},{n:'工学',k:5},{n:'農学',k:6},{n:'医学',k:7,s:'医'},{n:'歯学',k:7,s:'歯'},{n:'薬学',k:7,s:'薬'},{n:'看護・医療技術',k:7,s:'保'}];
+const fieldsFor=bun=>FIELDS.map((f,i)=>({...f,i})).filter(f=>bun?f.k<4:f.k>=4);
+const fmatch=(r,fi)=>{const f=FIELDS[fi];return(r.ks||[r.k]).includes(f.k)&&(!f.s||r.sub==f.s)};
+function medSub(f,g){if(g){if(/医学|^医($|（)/.test(g))return'医';if(/薬/.test(g))return'薬';if(/歯/.test(g))return'歯';return'保'}if(f=='理科三類'||/^医(（.+）)?$/.test(f))return'医';if(/歯/.test(f))return'歯';if(/薬/.test(f))return'薬';return'保'}
+const fieldName=()=>S.field==null?'こだわらない':FIELDS[S.field].n;
+
+/* ---------- sound ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('jk-mute')=='1'}catch(e){}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state=='suspended')AC.resume();return AC}
+function tone(f,t0,d,type,v,f2){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+t0;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={
+ tap:()=>tone(700,0,.07,'triangle',.07),
+ kyuin:()=>{tone(260,0,.42,'sawtooth',.07,2200);tone(520,.02,.42,'square',.04,3300)},
+ jackpot:()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.08,.3,'square',.07));[2093,2637,3136].forEach((f,i)=>tone(f,.7+i*.06,.35,'sine',.08))},
+ reel:()=>{for(let i=0;i<8;i++)tone(1200+((i*137)%600),i*.05,.03,'square',.03)},
+ land:()=>tone(1568,0,.12,'square',.06),
+ stop:r=>{tone(r>=3?1047:r>=2?880:660,0,.08,'square',.07);if(r>=2)[1319,1760,2349].slice(0,r).forEach((f,i)=>tone(f,.06+i*.06,.18,'triangle',.08))},
+ rush:()=>{for(let i=0;i<4;i++){tone(520,i*.22,.2,'sawtooth',.06,1250)}[1047,1319,1568,2093].forEach((f,i)=>tone(f,.9+i*.07,.3,'square',.07))},
+ freeze:()=>{tone(70,0,1.1,'sawtooth',.09,45);tone(140,.1,1,'square',.03,90)},
+ spinL:()=>{for(let i=0;i<14;i++)tone(900+((i*211)%500),i*.06,.025,'square',.025)},
+ rankup:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.35,'square',.06));[1568,2093,2637].forEach((f,i)=>tone(f,.4+i*.05,.3,'sine',.07))},
+ combo:()=>[880,1175,1568].forEach((f,i)=>tone(f,i*.06,.18,'triangle',.08)),
+ trophy:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.1));tone(2093,.4,.6,'sine',.06)},
+ border:()=>[659,880,1319].forEach((f,i)=>tone(f,i*.08,.3,'sine',.09)),
+ ask:()=>{tone(784,0,.18,'sine',.1);tone(1175,.16,.3,'sine',.1)},
+ roll:()=>{for(let i=0;i<10;i++)tone(480+i*55,i*.068,.045,'square',.035)},
+ good:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.28,'triangle',.12)),
+ bad:t=>{tone(330,t,.4,'sawtooth',.05,220);tone(247,t+.2,.5,'sawtooth',.05,150)},
+ awake:t=>[1319,1568,2093,2637].forEach((f,i)=>tone(f,t+i*.06,.22,'sine',.07)),
+ bell:()=>{[659,523,587,392].forEach((f,i)=>tone(f,i*.32,.5,'sine',.11));[392,587,659,523].forEach((f,i)=>tone(f,1.4+i*.32,.5,'sine',.11))},
+ pass:()=>{tone(90,0,.15,'square',.18,50);[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.15+i*.12,.32,'triangle',.13))},
+ fail:()=>{tone(90,0,.15,'square',.18,50);tone(196,.15,.7,'sawtooth',.07,98)},
+ end:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.14,.5,'triangle',.11))};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
+function sndBtn(){const b=$('#snd');b.setAttribute('aria-pressed',String(!muted));b.innerHTML=SPK+(muted?'<path d="M17 9l5 6M22 9l-5 6"/></svg>音なし':'<path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>音あり')}
+
+/* ---------- 演出 ---------- */
+const FX={c:null,ctx:null,ps:[],run:false};
+function fxInit(){FX.c=$('#fx');FX.ctx=FX.c.getContext('2d');const rs=()=>{const d=devicePixelRatio||1;FX.c.width=innerWidth*d;FX.c.height=innerHeight*d};rs();addEventListener('resize',rs)}
+function confetti(n,o={}){if(reduce||!FX.ctx)return;const W=innerWidth,H=innerHeight,cols=o.cols||['#ffe14d','#ff6f55','#4fd18b','#7f95ff','#ff5c93','#ffffff'];
+ for(let i=0;i<n&&FX.ps.length<400;i++){const x=o.x??(o.rain?Math.random()*W:W/2),y=o.y??(o.rain?-20:H*.38);const a=o.rain?Math.PI/2+(Math.random()-.5)*.6:-Math.PI/2+(Math.random()-.5)*(o.spread||2.6),v=(o.v||10)*(.45+Math.random()*.8);
+  FX.ps.push({coin:!!o.coin,star:!!o.star,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.petal?.05:.28,life:(o.life||95)+Math.random()*45,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,s:(o.petal?8:5)+Math.random()*5,c:cols[i%cols.length],petal:!!o.petal,sw:Math.random()*6.28})}
+ if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){const ctx=FX.ctx,d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);FX.ps=FX.ps.filter(p=>p.life-->0&&p.y<innerHeight+40);
+ for(const p of FX.ps){p.vx*=.985;p.vy=p.vy*.985+p.g;if(p.petal){p.sw+=.06;p.x+=p.vx+Math.sin(p.sw)*1.3;if(p.vy>2.2)p.vy=2.2}else p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+  ctx.save();ctx.globalAlpha=Math.min(1,p.life/30);ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;if(p.coin){const w=Math.abs(Math.cos(p.r*2))*p.s+1.5;const gr=ctx.createLinearGradient(-w,-p.s,w,p.s);gr.addColorStop(0,'#fff6b0');gr.addColorStop(.5,'#ffc400');gr.addColorStop(1,'#b8860b');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,w,p.s,0,0,6.283);ctx.fill()}else if(p.star){ctx.beginPath();for(let k=0;k<10;k++){const rr=k%2?p.s*.45:p.s*1.2,aa=k*Math.PI/5;ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}ctx.closePath();ctx.fill()}else if(p.petal){ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.55,0,0,6.283);ctx.fill()}else ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}
+ if(FX.ps.length)requestAnimationFrame(fxLoop);else{FX.run=false;ctx.clearRect(0,0,innerWidth,innerHeight)}}
+function sparkleAt(el,n){if(!el||reduce)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;confetti(n||16,{x:r.left+r.width/2,y:r.top+r.height/2,spread:6.28,v:5,life:38,cols:['#ffe14d','#ffffff','#ffb4a3','#ff5c93']})}
+let popT=null;
+function popText(t,cls){const p=$('#pop');p.innerHTML=`${cls&&cls!='dn'?'<div class="rays"></div>':''}<div class="pp ${cls||''}">${t}</div>`;clearTimeout(popT);popT=setTimeout(()=>p.innerHTML='',1600)}
+function cutin(t,cls){if(!document.body)return;const d=document.createElement('div');d.className='cutin '+(cls||'');d.innerHTML=`<span>${t}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function coins(n,x,y){confetti(n,{coin:true,x,y,spread:2.2,v:13,life:110})}
+function stars(n){confetti(n,{star:true,spread:6.28,v:12,life:70,cols:['#ffe14d','#ffffff','#ff5c93','#7f95ff','#4fd18b']})}
+function bigShake(){if(reduce)return;const m=$('main');m.classList.remove('bshk');void m.offsetWidth;m.classList.add('bshk')}
+function toast(html,cls){const box=$('#toasts');const d=document.createElement('div');d.className='toast '+(cls||'');d.innerHTML=html;box.appendChild(d);setTimeout(()=>d.remove(),3000);while(box.children.length>3)box.firstChild.remove()}
+function flash(col){if(reduce)return;const f=document.createElement('div');f.className='flash';f.style.background=col;document.body.appendChild(f);setTimeout(()=>f.remove(),550)}
+function shake(el){if(!el||reduce)return;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+const sgn=x=>(x>=0?'+':'')+f1(x);
+let hudPrev=null;
+function animHud(){const h=S.hist.length?last():null;if(!h){hudPrev=null;return}
+ const els=[...document.querySelectorAll('#hud b[data-num]')];const prev=hudPrev;hudPrev={dev:h.dev,rank:h.rank};if(!prev||reduce)return;
+ for(const e of els){const to=+e.dataset.num,from=e.dataset.k=='dev'?prev.dev:prev.rank,dec=e.dataset.k=='dev';if(from==to)continue;
+  e.classList.add((dec?to>from:to<from)?'fup':'fdn');e.textContent=dec?f1(from):fmt(from);const t0=performance.now();const st=t=>{const q=Math.min(1,(t-t0)/800),v=from+(to-from)*(1-(1-q)**3);e.textContent=dec?f1(v):fmt(v);if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+function celebrate(from){const es=S.hist.slice(from);if(!es.length)return;const L=es[es.length-1],P=from>0?S.hist[from-1]:null;
+ setTimeout(()=>{if(!S||S.hist[S.hist.length-1]!==L)return;
+  document.querySelectorAll('.row.hot .gain').forEach(e=>sparkleAt(e,10));
+  if(es.some(h=>h.aw.length)){flash('rgba(255,225,77,.55)');bigShake();popText(es.reduce((s,h)=>s+h.aw.length,0)>=2?'超覚醒!!':'覚醒!!','aw');stars(40);document.querySelectorAll('.gain.aw').forEach(e=>sparkleAt(e,22));buzz(30)}
+  const ord='EDCBAS';let ranked=false;
+  if(P){const r0=rank(P.dev),r1=rank(L.dev);
+   if(ord.indexOf(r1)>ord.indexOf(r0)){bigShake();stars(60);coins(40);SFX.jackpot();popText(`ランクアップ！<span class="rkl"><span class="rk2 r${r0}">${r0}</span>→<span class="rk2 r${r1}">${r1}</span></span>`,'up');confetti(140);buzz([60,40,120]);ranked=true;if(r1=='S'){setTimeout(()=>cutin('プレミア!!','prem'),700)}}
+   else if(ord.indexOf(r1)<ord.indexOf(r0)){popText(`ランクダウン ${r0}→${r1}`,'dn');shake($('#hud'))}
+   const jump=P.rank-L.rank;if(jump>=40000)toast(`全国順位 <b>${fmt(jump)}人</b>抜き！`,'hot')}
+  if(from>=3){const pb=Math.max(...S.hist.slice(0,from).map(h=>h.dev));if(L.dev>pb){toast(`自己ベスト更新 <b>${f1(L.dev)}</b>`,'best');if(!ranked){SFX.combo();const hb=document.querySelector('#hud b[data-k="dev"]');if(hb){const r=hb.getBoundingClientRect();coins(18,r.left+r.width/2,r.top+r.height)}}}}
+  let k=0;for(let i=S.hist.length-1;i>0&&S.hist[i].dev>S.hist[i-1].dev;i--)k++;if(k>=3&&P&&L.dev>P.dev)toast(`<b>${k}学期連続</b>で偏差値アップ！`,'hot');
+  for(const h of es){if(h.tm==2){const py=S.hist[h.y*3-1];toast(`${YL[h.y]} 修了！ 偏差値 <b>${f1(h.dev)}</b> ${badge(h.dev)}${py?` <small>（${sgn(h.dev-py.dev)}）</small>`:''}`,'year')}
+   for(const e of h.evs)if(/段階上がる/.test(e.d)){toast(`素質アップ！ ${esc(e.d.split('が')[0])}`,'best');SFX.combo()}
+   if(h.ch&&h.ch.g)sparkleAt(document.querySelector('.ev.pos'),12)}
+  document.querySelectorAll('.evs .ev.pos').forEach((e,i)=>setTimeout(()=>sparkleAt(e,8),i*120));
+  const neg=document.querySelector('.evs .ev.neg');if(neg)shake(neg);
+ },reduce?0:1500+(es.some(h=>h.rush&&h.rush.fr)?1300:es.some(h=>h.rush&&h.rush.st)?700:0)+(es.some(h=>h.rush&&h.rush.res)?900:0))}
+function passFx(big){cutin(big?'春から大学生!!':'合格!!','gold');SFX.jackpot();bigShake();coins(big?70:45);stars(40);popText(big?'祝 合格!!':'合格!!','pass');confetti(big?160:110,{rain:true,petal:true,cols:['#ffc0d0','#ffd6e0','#ff9fb5','#ffffff','#ffe4ec'],v:2,life:220});confetti(70);buzz([40,40,80])}
+function failFx(){popText('不合格…','dn');shake(document.querySelector('.ticket'));buzz(120)}
+/* ---------- game flow ---------- */
+function doTerm(){const T=S.hist.length,y=T/3|0;
+ const r=roll(S,T);const cs=S.pop.cat[T];const devs={};for(const k in S.vals){const c=cs[cat(k)];devs[k]=c?50+10*clamp((S.vals[k]-c.m)/c.s,-3.2,3.5):50}
+ const gp=S.pop.gain[T],gd={};for(const k in r.g){const c=gp[cat(k)];gd[k]=c?50+10*(r.g[k]-c.m)/c.s:50}
+ const cp=S.pop.comp[T];const z=clamp((compOf(S.vals,cs,y)-cp.m)/cp.s,-3.2,3.5);const dev=50+10*z;S.zNow=z;
+ const evs=r.evs.map(e=>({t:e.t,d:e.d+(r.capped.includes(e.t)?'（すでに限界で変化なし）':''),g:e.g,p:e.p}));
+ const ch=S.chRes||null;S.chRes=null;
+ const seen=ls.get('jk-lrn',[]);let nw=false;for(const i of r.rl)if(!seen.includes(i)){seen.push(i);nw=true}if(nw)ls.set('jk-lrn',seen);
+ S.hist.push({T,y,tm:T%3,tc:r.tc,g:r.g,gd,aw:r.aw,rl:r.rl,lg:r.lg,bg:r.base,rush:r.rush,evs,ch,carry:S.buffs.filter(b=>b.to>T).map(b=>({t:b.t,to:b.to})),devs,dev,rank:Math.max(1,Math.round(COHORT*(1-Phi(z))))});S.y=S.hist.length}
+function feedback(from){const es=S.hist.slice(from),ev=es.flatMap(h=>h.evs),chs=es.map(h=>h.ch).filter(Boolean);
+ SFX.roll();const t=reduce?.1:.78;const G=ev.some(e=>e.g)||chs.some(c=>c.g),B=ev.some(e=>!e.g)||chs.some(c=>!c.g);if(G)SFX.good(t);if(B)SFX.bad(t+(G?.45:0));if(es.some(h=>h.aw.length))SFX.awake(t+.9);
+ const lr=Math.max(0,...es.flatMap(h=>(h.rl||[]).map(i=>LEARN[i].r))),dp=es.some(h=>(h.lg||[]).some(e=>e.n>1));
+ const hype=(G?1:0)+(lr>=3||dp?2:lr>=2?1:0)+(es.some(h=>h.aw.length)?1:0)+(es.length&&from>0&&'EDCBAS'.indexOf(rank(es[es.length-1].dev))>'EDCBAS'.indexOf(rank(S.hist[from-1].dev))?2:0);
+const rev=es.some(h=>h.rush&&(h.rush.st||h.rush.res));
+ if(!reduce&&!rev&&(hype>=2||hype==1&&rnd2()<.5||hype==0&&rnd2()<.06)){SFX.kyuin();cutin(hype>=2?'激アツ!!':'チャンス!?',hype>=2?'hot':'')}
+ render(true);celebrate(from)}
+function rnd2(){return Math.random()}
+function advance(all){const start=S.hist.length,y0=start/3|0;S.ff=all;
+ while(S.hist.length<lim()){const n=S.hist.length;
+  if(n>start&&(!all||(n/3|0)!=y0))break;
+  const gt=gateAt(n);if(gt){if(n==start){openGate(gt);return}break}
+  if(!S.chRes&&rnd()<P_CH){const el=chEligible(n,S);if(el.length){S.pend=pick(el).i;(S.seenCh||(S.seenCh=[])).push(CHOICES[S.pend].q);break}}
+  doTerm()}
+ if(S.hist.length>start){S.batch=start;feedback(start)}else render();
+ if(S.pend!=null)SFX.ask()}
+let lastPress=0;
+function primary(all){const now=performance.now();if(now-lastPress<250)return;lastPress=now;
+ S.autoAll=false;if(S.hist.length<lim()){if(S.pend!=null||S.askPol)return;advance(all);return}
+ SFX.tap();S.phase='choose';render();window.scrollTo({top:0})}
+const tlabel=T=>`${YN[T/3|0]}・${TN[T%3]}`;
+function batchE(){const n=S.hist.length;if(!n)return[];return S.hist.slice(Math.min(S.batch??n-1,n-1))}
+function aggH(es){if(!es.length)return null;const g={},gd={},c={};for(const h of es)for(const k in h.g){g[k]=(g[k]||0)+h.g[k];gd[k]=(gd[k]||0)+h.gd[k];c[k]=(c[k]||0)+1}for(const k in gd)gd[k]/=c[k];return{g,gd,aw:[...new Set(es.flatMap(h=>h.aw))],devs:es[es.length-1].devs}}
+
+/* ---------- 中学・高校受験 / 浪人 / 実績 ---------- */
+const MIDX={jhs:{title:'中学受験',when:'小6の冬',next:'中学校',o:[
+ {n:'受験しない（地元の公立中へ）',th:null,env:1,sch:'地元の公立中学校'},
+ {n:'中堅私立中を受験',th:52,env:1.07,sch:'中堅の私立中高一貫校',ikkan:1},
+ {n:'難関私立中を受験',th:61,env:1.15,sch:'難関の私立中高一貫校',ikkan:1,top:1}],fb:{env:1,sch:'地元の公立中学校'}},
+ hs:{title:'高校受験',when:'中3の冬',next:'高校',o:[
+ {n:'中堅校を受験',th:46,env:1,sch:'中堅の県立高校'},
+ {n:'上位校を受験',th:55,env:1.08,sch:'上位の県立高校'},
+ {n:'トップ進学校を受験',th:63,env:1.15,sch:'県立トップ進学校',top:1}],fb:{env:.95,sch:'併願の私立高校'}}};
+const lim=()=>S.ronin?NP:NT;
+const mj=th=>{const d=last().dev-th;return d>=4?'A':d>=1.5?'B':d>=-1?'C':d>=-3.5?'D':'E'};
+const gateAt=n=>n==30&&!S.bunri?'select':n==18&&!S.sch.jhs?'jhs':n==27&&!S.sch.hs&&!(S.sch.jhs&&S.sch.jhs.ikkan)?'hs':null;
+function openGate(g){SFX.tap();if(g=='select')S.phase='select';else{S.phase='mid';S.midK=g;S.midRes=null}render();window.scrollTo({top:0})}
+function doMid(i){const k=S.midK,M=MIDX[k],o=M.o[i];let pass=true,c=null;
+ if(o.th!=null){c=condRoll();pass=last().dev+c.d+nrm()*2.5>=o.th}
+ const s=pass?o:M.fb;S.env=s.env;S.sch[k]={i,pass,top:!!o.top&&pass,ikkan:!!o.ikkan&&pass,sch:s.sch,env:s.env};
+ S.midRes={i,pass,c};if(o.th!=null)(pass?SFX.pass:SFX.fail)();else SFX.tap();render();if(o.th!=null)setTimeout(()=>pass?(passFx(false),o.top&&toast(`<b>${esc(o.sch)}</b>に合格！`,'best')):failFx(),reduce?0:350)}
+function midAuto(){const M=MIDX[S.midK];let best=0;M.o.forEach((o,i)=>{if(o.th!=null&&last().dev-o.th>=-1)best=i});doMid(best)}
+function midView(){const k=S.midK,M=MIDX[k],r=S.midRes;
+ const ef=o=>o.th==null?'試験なし・在学中の伸び×1.0':`合格ライン 偏差値${o.th}前後・合格すると${o.ikkan?'中学・高校の6年間':'在学中の'}伸び×${o.env}${o.ikkan?'（高校受験なし）':''}`;
+ const opts=M.o.map((o,i)=>`<button class="opt" data-mid="${i}" ${r?'disabled':''} aria-pressed="${!!r&&r.i==i}"><span class="lv">${o.th==null?'受験しない':'合格の見込み'}</span><span class="jd ${o.th==null?'A':mj(o.th)}">${o.th==null?'－':mj(o.th)}</span><span class="u">${o.n}</span><span class="b">${ef(o)}</span></button>`).join('');
+ const res=r?`${r.c?condTag(r.c):''}${r.c?`<div class="stamp${r.pass?'':' ng'}">${r.pass?'合格':'不合格'}</div>`:''}<p>${r.pass?`${esc(S.sch[k].sch)}に進学する。`:`不合格。${esc(M.fb.sch)}に進学する（伸び×${M.fb.env}）。`}</p><button class="btn" id="midok">${M.next}生活を始める</button>`:'';
+ return`<section class="box"><h2>${M.title} <small>${M.when}・いまの総合偏差値 ${f1(last().dev)}</small></h2><div class="in"><p class="note">${k=='hs'?'不合格でも併願の私立高校には進める。学校のレベルで在学中の伸びが変わる。':'中高一貫校に受かると高校受験がなくなる。学校のレベルで在学中の伸びが変わる。'}</p><div class="opts">${opts}</div>${res}</div></section>`}
+function schoolName(){if(S.ronin)return'予備校（浪人）';const s=S.sch||{};return s.hs?.sch||s.jhs?.sch||(S.hist.length>=18?'地元の公立中学校':'公立小学校')}
+function recCol(){const col=ls.get('jk-col',[]);for(const t of['N','P','Q'])if(S.ex[t]?.pass){const u=DB[S.tgt[t]],s=uname(u)+' '+fac(u);if(!col.includes(s))col.push(s)}ls.set('jk-col',col)}
+function startRonin(){recCol();S.ronin=true;S.env=1.25;S.phase='year';S.ex={};S.offers=null;S.tgt={N:null,P:null,Q:null};S.ao=null;S.cur='P';S.tgtJ={};S.rer=3;S.final=undefined;S.batch=S.hist.length;S.achDone=false;S.achToasted=false;SFX.tap();render();window.scrollTo({top:0})}
+function applyTargets(){const j=(t,l)=>S.tgt[t]==null?null:judge((S.offers[l].find(o=>o.id==S.tgt[t])||{d:0}).d);S.tgtJ={N:j('N','N'),P:j('P','P'),Q:j('Q','P')};S.phase='kyotsu';render();window.scrollTo({top:0})}
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KYU=['東京','京都','大阪','名古屋','東北','九州','北海道'];
+const ACH=[
+ {id:'first',n:'はじめての合格',d:'どこかの大学に合格する',f:g=>g.passAny},
+ {id:'koku',n:'国公立の壁',d:'国公立大に合格する',f:g=>g.passN},
+ {id:'double',n:'ダブル合格',d:'国公立と私立の両方に合格する',f:g=>g.passN&&g.ps.length>0},
+ {id:'ao',n:'総合型選抜',d:'総合型選抜で合格する',f:g=>g.aoPass},
+ {id:'bunbu',n:'文武両道',d:'活動実績80以上で合格する',f:g=>g.passAny&&(S.act||0)>=80},
+ {id:'kyutei',n:'旧帝大',d:'旧帝大（東京・京都・大阪・名古屋・東北・九州・北海道）に合格する',f:g=>g.passN&&KYU.includes(g.N.u)},
+ {id:'todai',n:'赤門',d:'東京大に合格する',f:g=>g.passN&&g.N.u=='東京'},
+ {id:'med',n:'白衣への道',d:'医学部医学科に合格する',f:g=>g.all.some(u=>u.sub=='医')},
+ {id:'soukei',n:'早慶',d:'早稲田大か慶應義塾大に合格する',f:g=>g.ps.some(u=>['早稲田','慶應義塾'].includes(u.u))},
+ {id:'upset',n:'E判定からの逆転',d:'E判定だった大学に合格する',f:g=>g.upset},
+ {id:'under',n:'下克上',d:'最初の素質の平均が2以下で、ボーダー偏差値60以上の大学に合格する',f:g=>g.apAvg<=2&&g.all.some(u=>u.dev>=60)},
+ {id:'zero',n:'運に頼らない',d:'良い出来事0回で合格する',f:g=>g.passAny&&g.ng==0},
+ {id:'ronin',n:'努力の1年',d:'浪人して合格する',f:g=>S.ronin&&g.passAny},
+ {id:'jhs',n:'中学受験突破',d:'難関私立中に合格する',f:()=>!!S.sch.jhs?.top},
+ {id:'hs',n:'トップ進学校',d:'県立トップ進学校に合格する',f:()=>!!S.sch.hs?.top},
+ {id:'dev70',n:'学年の頂点',d:'総合偏差値70以上に到達する',f:()=>S.hist.some(h=>h.dev>=70)},
+ {id:'auto',n:'おまかせ人生',d:'最初から最後まで全自動で合格する',f:g=>g.passAny&&!!S.autoAll},
+ {id:'daily',n:'今日の挑戦',d:'「今日の挑戦」で合格する',f:g=>g.passAny&&!!S.daily},
+ {id:'kyodai',n:'自由の学風',d:'京都大に合格する',f:g=>g.passN&&g.N.u=='京都'},
+ {id:'r3',n:'頂点',d:'東京大 理科三類に合格する',f:g=>g.passN&&g.N.u=='東京'&&/理科三類/.test(g.N.f)},
+ {id:'zensho',n:'全勝',d:'出願した3校すべてに合格する',f:g=>g.passN&&g.ps.length>=2},
+ {id:'zassou',n:'雑草魂',d:'最初の素質がすべて2以下で国公立大に合格する',f:g=>g.passN&&APT.every(a=>S.ap0[a.k]<=2)},
+ {id:'comeback',n:'大逆転',d:'総合偏差値40以下から、高3で60以上まで巻き返す',f:g=>g.minDev<=40&&g.finDev>=60},
+ {id:'rush',n:'RUSH突入',d:'RUSHに突入する',f:g=>g.rushN>0},
+ {id:'srush',n:'超RUSH',d:'1プレイでRUSHを2回継続させて超RUSHに入る',f:g=>g.superR},
+ {id:'freeze',n:'フリーズ',d:'フリーズ（プレミアRUSH）を引く',f:g=>g.frz},
+ {id:'triple',n:'トリプル',d:'学習スロットで同じ学習を3つ揃える',f:g=>g.triple},
+ {id:'gekirare',n:'激レアハンター',d:'1プレイで激レア学習を3回引く',f:g=>g.g3>=3},
+ {id:'zukan50',n:'学習図鑑 半分',d:`学習図鑑を${Math.ceil(LEARN.length/2)}種類埋める`,f:()=>ls.get('jk-lrn',[]).length>=LEARN.length/2},
+ {id:'zukan',n:'学習図鑑 コンプリート',d:`学習図鑑を全${LEARN.length}種類埋める`,f:()=>ls.get('jk-lrn',[]).length>=LEARN.length},
+ {id:'col30',n:'合格コレクター',d:'合格した大学（学部）を通算30校にする',f:()=>ls.get('jk-col',[]).length>=30},
+ {id:'mis10',n:'ミッション達人',d:'ミッションを通算10回達成する',f:()=>(ls.get('jk-rec',{}).mis||0)>=10},
+ {id:'plays10',n:'12年×10',d:'通算10回プレイする',f:()=>(ls.get('jk-rec',{}).plays||0)>=10}];
+// --- 合格ランク（進学できる大学のボーダー偏差値で判定）
+const URK=[['SS',70],['S',65],['A',60],['B',55],['C',50],['D',42.5],['E',-1]];
+const urank=d=>URK.find(r=>d>=r[1])[0];
+const urkBadge=d=>`<span class="urk u${urank(d)}">${urank(d)}</span>`;
+// --- ミッション：1プレイごとに1つ。難しさは（隠れた）素質の平均で選ぶ
+const MIS=[
+ {id:'n',lv:1,n:'国公立大に合格する',f:g=>g.passN},
+ {id:'two',lv:1,n:'2校以上に合格する',f:g=>g.all.length>=2},
+ {id:'d50',lv:1,n:'総合偏差値50以上に到達する',f:g=>g.maxDev>=50},
+ {id:'act',lv:1,n:'活動実績20以上で合格する',f:g=>g.passAny&&(S.act||0)>=20},
+ {id:'rush1',lv:1,n:'RUSHに突入して、どこかの大学に合格する',f:g=>g.rushN>0&&g.passAny},
+ {id:'b55',lv:2,n:'ボーダー偏差値55以上の大学に合格する',f:g=>g.all.some(u=>u.dev>=55)},
+ {id:'ao',lv:2,n:'総合型選抜で合格する',f:g=>g.aoPass},
+ {id:'medi',lv:2,n:'医療系（医・歯・薬・保健）の学部に合格する',f:g=>g.all.some(u=>u.k==7)},
+ {id:'d60',lv:2,n:'総合偏差値60以上に到達する',f:g=>g.maxDev>=60},
+ {id:'zen',lv:2,n:'出願した大学すべてに合格する',f:g=>['N','P','Q'].every(t=>S.tgt[t]==null||S.ex[t]?.pass)&&g.passAny},
+ {id:'b62',lv:3,n:'ボーダー偏差値62.5以上の大学に合格する',f:g=>g.all.some(u=>u.dev>=62.5)},
+ {id:'top',lv:3,n:'旧帝大か早慶に合格する',f:g=>(g.passN&&KYU.includes(g.N.u))||g.ps.some(u=>['早稲田','慶應義塾'].includes(u.u))},
+ {id:'d70',lv:3,n:'総合偏差値70以上に到達する',f:g=>g.maxDev>=70},
+ {id:'n60',lv:3,n:'二次偏差値60以上の国公立大に合格する',f:g=>g.passN&&g.N.dev>=60}];
+function pickMis(st){const av=APT.reduce((s,a)=>s+st.ap0[a.k],0)/APT.length,lv=av<2.5?1:av<3.5?2:3;const pool=MIS.filter(m=>m.lv==lv);const r=st.daily?(hashStr('mis'+st.daily)%1000)/1000:Math.random();return pool[Math.floor(r*pool.length)].id}
+const misOf=()=>MIS.find(m=>m.id==S.mis);
+function evalAch(){if(S.achDone)return;S.achDone=true;const N=DB[S.tgt.N],passN=!!S.ex.N?.pass,ps=['P','Q'].filter(t=>S.ex[t]?.pass).map(t=>DB[S.tgt[t]]),aoPass=['P','Q'].some(t=>S.ex[t]?.pass&&S.ao==S.tgt[t]);
+ const all=[...(passN?[N]:[]),...ps];const H=S.hist,devs=H.map(x=>x.dev);const g={N,passN,ps,all,aoPass,passAny:all.length>0,maxDev:Math.max(...devs),minDev:Math.min(...devs.slice(3)),finDev:H[Math.min(H.length,NT)-1].dev,rushN:H.filter(x=>x.rush&&x.rush.st).length,superR:H.some(x=>x.rush&&x.rush.res=='super'),frz:H.some(x=>x.rush&&x.rush.fr),triple:H.some(x=>(x.lg||[]).some(e=>e.n>=3)),g3:H.reduce((s,x)=>s+(x.rl||[]).filter(i=>LEARN[i].r>=3).length,0),ng:S.hist.reduce((s,x)=>s+x.evs.filter(e=>e.g).length,0),upset:['N','P','Q'].some(t=>S.ex[t]?.pass&&S.tgtJ?.[t]=='E'),apAvg:APT.reduce((s,a)=>s+S.ap0[a.k],0)/APT.length};
+ recCol();
+ // 通算記録・自己ベスト・ミッション
+ const rec=ls.get('jk-rec',{});if(!S.ronin)rec.plays=(rec.plays||0)+1;if(g.passAny)rec.pass=(rec.pass||0)+1;
+ const fin=S.final!=null?DB[S.tgt[S.final]]:all.slice().sort((a,b)=>b.dev-a.dev)[0];S.runBest=fin?fin.dev:null;
+ S.newBest=!!fin&&!(rec.best&&rec.best.dev>=fin.dev);if(S.newBest)rec.best={dev:fin.dev,name:uname(fin)+' '+fac(fin),date:todayKey()};
+ const m=misOf();S.misOk=!!m&&m.f(g);if(S.misOk)rec.mis=(rec.mis||0)+1;rec.misTry=(rec.misTry||0)+1;ls.set('jk-rec',rec);
+ const got=ls.get('jk-ach',{});S.newAch=[];for(const a of ACH)if(!got[a.id]&&a.f(g)){got[a.id]=todayKey();S.newAch.push(a.id)}ls.set('jk-ach',got);
+ if(S.daily&&g.passAny){const b=ls.get('jk-daily',{});const u=all[0];if(b.date!=S.daily||!(b.sc>=u.dev))ls.set('jk-daily',{date:S.daily,sc:u.dev,name:uname(u)+' '+fac(u)})}}
+function achHTML(){const got=ls.get('jk-ach',{}),col=ls.get('jk-col',[]),lrn=ls.get('jk-lrn',[]),dl=ls.get('jk-daily',{});const nw=(S.newAch||[]).map(id=>ACH.find(a=>a.id==id));
+ return`${nw.length?`<div class="ev pos"><span class="k">実績を解除</span>${nw.map(a=>`<span class="et">${esc(a.n)}</span><small>${esc(a.d)}</small>`).join('')}</div>`:''}
+ ${S.daily&&dl.date==S.daily?`<div class="ev"><span class="k">今日の挑戦・自己ベスト</span><span class="et">${esc(dl.name)}</span></div>`:''}
+ <details class="ach"><summary>実績 ${ACH.filter(a=>got[a.id]).length}/${ACH.length}・合格した大学 ${col.length}校・学習図鑑 ${lrn.length}/${LEARN.length}</summary><ul>${ACH.map(a=>`<li class="${got[a.id]?'on':''}"><b>${got[a.id]?'★':'☆'} ${esc(a.n)}</b><small>${esc(a.d)}</small></li>`).join('')}</ul>${col.length?`<p class="note">合格した大学：${col.map(esc).join('、')}</p>`:''}<p class="note">出会った学習：${LEARN.map(L=>lrn.includes(L.i)?esc(L.n)+(L.r>1?'★'.repeat(L.r-1):''):'？？？').join('、')}</p></details>`}
+
+/* ---------- auto modes ---------- */
+const SPD=[{n:'ゆっくり',ms:2200},{n:'ふつう',ms:1200},{n:'速い',ms:550}];
+let autoTimer=null;
+const fitCount=b=>{const ks=b?[...SOC.map(s=>'soc:'+s),...KISO.map(s=>'kiso:'+s)]:[...SCI.map(s=>'sci:'+s),...SOC.map(s=>'soc:'+s)];return ks.filter(k=>matchLv(S,k)<=1).length};
+function confirmSel(d){S.bunri=d.bun?'bun':'ri';S.field=d.field??null;const o=d.bun?['soc','kiso']:['sci','soc'];S.sel=[...d.sel].sort((a,b)=>o.indexOf(cat(a))-o.indexOf(cat(b)));S.phase='year';advance(false)}
+function autoSelect(){const sc=(c,n)=>c.map(k=>muAt(effL(S,k))*MATCH[matchLv(S,k)].m).sort((a,b)=>b-a).slice(0,n).reduce((x,y)=>x+y,0);const fa=sc(SOC.map(s=>'soc:'+s),2)+sc(KISO.map(s=>'kiso:'+s),2)*.25+muAt(effL(S,'kokugo'))*1.5,fb=sc(SCI.map(s=>'sci:'+s),2)+sc(SOC.map(s=>'soc:'+s),1)*.5+muAt(effL(S,'m2'))*1.5;const bun=fa>fb*1.02?true:fb>fa*1.02?false:rnd()<.5;const need=bun?{soc:2,kiso:2}:{sci:2,soc:1};const sel=[];
+ for(const[c,list]of bun?[['soc',SOC],['kiso',KISO]]:[['sci',SCI],['soc',SOC]]){const ks=list.map(s=>c+':'+s).sort((a,b)=>matchLv(S,a)-matchLv(S,b)||effL(S,b)-effL(S,a));sel.push(...ks.slice(0,need[c]))}
+ confirmSel({bun,sel,field:pick(fieldsFor(bun)).i})}
+function nextExam(){const ph=S.phase;if(ph=='kyotsu'){S.phase='shiritsu';S.cur='P'}else if(ph=='shiritsu'&&S.cur=='P'&&S.tgt.Q!=null)S.cur='Q';else if(ph=='shiritsu')S.phase='kokkou';else S.phase='enroll';if(S.phase=='enroll'&&!['N','P','Q'].some(x=>S.ex[x]?.pass))S.phase='end';if(S.phase=='end'){SFX.end();S.auto=null}render();window.scrollTo({top:0})}
+const POLS=['study','bal','club'];function autoPol(){const y=S.hist.length/3|0;return y>=10?'study':(S.act||0)<45&&y>=6?'club':'bal'}
+function choosePol(k){S.pol=k;S.polY=S.hist.length/3|0;S.act=Math.min(100,(S.act||0)+POL[k].act);S.askPol=false;SFX.tap();advance(false)}
+function startAuto(mode){S.auto=mode;if(mode=='all'&&!S.hist.length)S.autoAll=true;S.spd=S.spd??1;clearTimeout(autoTimer);render();autoTimer=setTimeout(autoStep,250)}
+function stopAuto(){S.auto=null;S.autoAll=false;clearTimeout(autoTimer);render()}
+function autoStep(){if(!S||!S.auto)return;const all=S.auto=='all',ph=S.phase;let wait=SPD[S.spd??1].ms;
+ if(ph=='year'){
+  if(S.askPol){if(all)choosePol(autoPol());else wait=400}
+  else if(S.pend!=null){if(all){S.chRes=resolve(S,S.hist.length,CHOICES[S.pend],Math.floor(rnd()*CHOICES[S.pend].o.length));S.pend=null;advance(false)}else wait=400}
+  else if(S.hist.length<lim())advance(false);
+  else{S.phase='choose';render();window.scrollTo({top:0})}}
+ else if(ph=='mid'){if(!S.midRes){if(all)midAuto();else wait=400}else{S.phase='year';advance(false)}}
+ else if(ph=='select'){if(all){autoSelect();window.scrollTo({top:0})}else wait=400}
+ else if(ph=='choose'){if(!DB)wait=400;else if(all){if(!S.offers)makeOffers();S.tgt={N:S.offers.N[1].id,P:S.offers.P[1].id,Q:S.offers.P[2].id};S.ao=(S.act||0)>=45?S.tgt.Q:null;applyTargets()}else wait=400}
+ else if(['kyotsu','shiritsu','kokkou'].includes(ph)){const done=ph=='kyotsu'?S.ex.kt:S.ex[ph=='shiritsu'?S.cur||'P':'N'];if(!DB)wait=400;else if(!done){if(ph=='kyotsu')doKyotsu();else doSec(ph=='shiritsu'?S.cur||'P':'N');wait=Math.max(wait,1100)}else nextExam()}
+ else if(ph=='enroll'){if(all){S.final=S.ex.N?.pass?'N':S.ex.P?.pass?'P':'Q';S.phase='end';S.auto=null;SFX.end();render();window.scrollTo({top:0});setTimeout(()=>passFx(true),300)}else wait=400}
+ else if(ph=='end'||ph=='setup'){S.auto=null;render();return}
+ if(S.auto)autoTimer=setTimeout(autoStep,wait)}
+function autoHTML(){const P=['year','select','mid','choose','kyotsu','shiritsu','kokkou','enroll'];if(S.auto)return`<div class="autobar"><span class="ast"><b>${S.auto=='all'?'全自動':'選択以外自動'}</b>${S.auto=='semi'&&(S.pend!=null||S.askPol)?'（選択待ち）':'で進行中'}</span><div class="chips">${SPD.map((s,i)=>`<button class="chip sm" data-spd="${i}" aria-pressed="${(S.spd??1)==i}">${s.n}</button>`).join('')}</div><button class="btn sec sm2" id="astop2">停止</button></div>`;
+ return P.includes(S.phase)?`<button class="btn sec sm2" data-auto="all">全自動</button><button class="btn sec sm2" data-auto="semi">選択以外自動</button>`:''}
+function dockHTML(){let main='';const n=S.hist.length;
+ if(S.phase=='end')return`<div class="dk"><div class="dmain"><button class="btn sec ffb" id="daily">今日の<br>挑戦</button><button class="btn spin" id="again"><small>NEXT LIFE</small>もう一度12年</button></div></div>`;
+ if(S.phase=='year'&&!S.auto){const y=n/3|0,tm=n%3,wait=S.askPol||S.pend!=null;
+  const ff=n<lim()&&tm<2&&!gateAt(n)&&!wait?`<button class="btn sec ffb" id="ff">残り${3-tm}学期<br>まとめて</button>`:'';
+  main=`${ff}<button class="btn spin" id="go" ${wait?'disabled':''}><small>${wait?'上の選択肢から選ぶ':n<lim()?'PUSH':'NEXT'}</small>${wait?'選択待ち':n<lim()?`${YL[y]} ${TN[tm]}`:'大学受験へ'}</button>`}
+ const au=autoHTML();if(!main&&!au)return'';
+ return`<div class="dk">${main?`<div class="dmain">${main}</div>`:''}<div class="dauto">${au}</div></div>`}
+
+/* ---------- views ---------- */
+function hudHTML(){const h=S.hist.length?last():null,p=S.hist.length>1?S.hist[S.hist.length-2]:null;
+ const dl=h&&p?h.dev-p.dev:null;const dd=dl==null?'':`<i class="${dl>=0?'up':'dn'}">${dl>=0?'▲':'▼'}${Math.abs(dl).toFixed(1)}</i>`;
+ const exam=['choose','kyotsu','shiritsu','kokkou','enroll','end'].includes(S.phase);
+ const where=S.phase=='setup'?'設定':exam?(S.phase=='end'?'結果':'受験'):S.phase=='select'?'高2の春':h?tlabel(h.T):'入学前';
+ const nev=batchE().reduce((s,x)=>s+x.evs.length+(x.ch?1:0),0);
+ const f4=exam?(S.ex.kt?[`共テ得点率`,f1(S.ex.kt.tot/10)+'%']:['模試偏差値',h?f1(msh(h.dev)):'—']):(h&&h.y>=9?['模試換算',f1(msh(h.dev))]:['出来事',h?nev+'件':'—']);
+ return`<div class="now"><span>いま</span><b>${where}</b></div><div><span><span class="lg">総合</span>偏差値${dd}</span><b ${h?`data-num="${h.dev}" data-k="dev"`:''}>${h?f1(h.dev):'—'}</b>${h?badge(h.dev):''}</div><div title="同学年約100万人中"><span>全国順位</span><b ${h?`data-num="${h.rank}" data-k="rank"`:''}>${h?fmt(h.rank):'—'}</b></div><div><span>${f4[0]}</span><b>${f4[1]}</b></div>`}
+function trackHTML(){const g=growth(S.gw,S.gp);const mx=Math.max(...g);const ny=S.hist.length/3|0;
+ return YN.slice(0,S.ronin?13:12).map((n,y)=>{const es=S.hist.slice(y*3,y*3+3),h=es[es.length-1];const now=(S.phase=='year'||S.phase=='select')&&y==ny&&S.hist.length<lim();
+  const gr=S.hide.gr&&S.phase!='end'?'':`<i class="gr" style="height:${Math.round(g[y]/mx*100)}%"></i>`;
+  return`<div class="cell${h?' done c'+rank(h.dev):''}${now?' now':''}" title="${YL[y]}">${gr}<b><span class="gl">${n[0]}</span>${n[1]}</b><span class="v">${h?f1(h.dev):now?'▶':'・'}</span><span class="pips">${[0,1,2].map(i=>`<i class="${S.hist[y*3+i]?'on':''}"></i>`).join('')}</span></div>`}).join('')}
+function apHTML(){return APT.map(a=>{const v=S.ap[a.k],v0=S.ap0[a.k],hid=S.hide.ap[a.k]&&S.phase!='end';const ar=v>v0?'<b class="up">↑</b>':v<v0?'<b class="dn">↓</b>':'';return`<span class="apt" title="${a.n}：${a.d}">${a.s}<b>${hid?'?':v}</b>${ar}</span>`}).join('')}
+function profHTML(){const so=apHTML();
+ const gr=S.hide.gr&&S.phase!='end'?'ヒミツ':`${YN[S.gp]}ごろ・${GW[S.gw].n}`;
+ const br=schoolName()+`（活動実績 ${S.act||0}${S.polY!=null?'・方針 '+POL[S.pol].n:''}）`+'／'+(S.bunri?(S.bunri=='bun'?'文系':'理系')+'（志望：'+fieldName()+'）：'+S.sel.map(k=>nm(k)+MATCH[matchLv(S,k)].s).join('・'):'高2で文理選択');
+ return`<div class="prof"><div><span>素質（1〜5）</span><span class="aps">${so}</span></div><div><span>成長期</span>${gr}</div><div><span>学校・文理・選択科目</span>${esc(br)}</div></div>`}
+const rng=v=>{const a=Math.min(...v),b=Math.max(...v);return a==b?a:a+'〜'+b};
+const lsum=d0=>{const d={};for(const k in d0){const kk=k=='m1'||k=='m2'?'math':k;d[kk]=(d[kk]||0)+d0[k]}const e=Object.entries(d).filter(([,x])=>x>0);if(!e.length)return'効果なし';if(e.length>=5){const v=e.map(x=>x[1]);return`全${e.length}教科 +${rng(v)}`}return e.map(([k,x])=>`${k=='math'?(S.hist.length>18?'数学':'算数'):nm(k)}+${x}`).join(' ')};
+const lspec=L=>L.c.map(c=>`${{all:'全教科',any:'どれか1教科',weak:'苦手科目',strong:'得意科目',math:'数学',rika:'理科',shakai:'社会',kiso:'理科基礎',phy:'物理',chem:'化学',bio:'生物',geo:'地学',wh:'世界史',jh:'日本史',gg:'地理'}[c.k]||nm(c.k)} +${c.lo}〜${c.hi}`).join('・')+(L.a?`（${APT.find(a=>a.k==L.a).n}の素質が効く）`:'');
+const rushRate=()=>S.rush?'':`・次のRUSH突入率 ${f1((P_RUSH+P_FRZ)*rushF(S)*100)}%`;
+function slotHTML(es){const hs=es.filter(h=>h.rl);
+ if(!hs.length)return`<section class="slotbox"><h2>学習スロット <small>リールに止まった学習で教科が伸びる${rushRate()}</small></h2><div class="reels">${[0,1,2].map(()=>`<div class="reel idle"><b class="ln">？</b><span class="lc">PUSHで回す</span></div>`).join('')}</div></section>`;
+ const multi=hs.length>1,rh=[...hs].reverse().find(h=>h.rush),R=rh&&rh.rush;
+ const rbar=R?`<div class="rushbar${R.cont>=2?' sup':''}"><b>${R.cont>=2?'超RUSH':'RUSH'}</b><span>学習効果×${R.m}・レア出現率UP${R.cont?`・継続${R.cont}回`:''}</span><em>${R.res=='end'?'RUSH終了':R.res=='super'?'超RUSHへ!!':R.res=='cont'?'RUSH継続!!':`残り${R.left}学期`}</em></div>`:'';
+ return`<section class="slotbox${multi?' multi':''}${R&&R.res!='end'?' rush':''}${R&&R.cont>=2&&R.res!='end'?' sup':''}"><h2>学習スロット <small>${multi?`${tlabel(hs[0].T)}〜${TN[hs[hs.length-1].tm]}`:tlabel(hs[0].T)}${rushRate()}</small></h2>${rbar}${hs.map(h=>{const by=new Map(h.lg.map(e=>[e.i,e])),done=new Set();
+  const bv=Object.values(h.bg||{});const bl=bv.length?`授業で各教科 +${rng(bv)}`:'';
+  return`${multi?`<div class="rlab">${TN[h.tm]}${h.rush?` <span class="rl-r">${h.rush.cont>=2?'超RUSH':'RUSH'}</span>`:''}</div>`:''}<div class="reels">${h.rl.map(li=>{const L=LEARN[li],e=by.get(li),first=!done.has(li);done.add(li);
+   return`<div class="reel r${L.r}${e.n>1?' dup':''}" data-li="${li}" title="${esc(L.n)}：${esc(lspec(L))}">${L.r>1?`<i class="rar">${LRN[L.r]}</i>`:''}${e.n>1&&first?`<i class="dupb">${e.n==2?'ダブル':'トリプル'} ×${DUPM[e.n]}</i>`:''}<b class="ln">${esc(L.n)}</b><span class="lc">${first?esc(lsum(e.g)):'↑ まとめて加算'}</span></div>`}).join('')}</div>${multi?'':`<p class="rbase">${bl}・リールの学習ぶんが上乗せされる</p>`}`}).join('')}</section>`}
+function sheetHTML(h){const keys=Object.keys(S.vals).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
+ const grp=[];for(const k of keys){if(k=='m2'&&grp.some(x=>x.ks[0]=='m1'))continue;grp.push({ks:k=='m1'&&keys.includes('m2')?['m1','m2']:[k],n:k=='m1'||k=='m2'?'数学':nm(k)})}
+ const av=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ return`<div class="row hdr"><span>教科</span><span class="tg"></span><span class="gr2"><span class="lg">今学期の</span>伸び</span><span></span><span class="dv">学力</span></div>`+(()=>{const ef=grp.map(r=>av(r.ks.map(k=>effK(S,k)))),avg=av(ef);return grp.map((r,ri)=>{const k=r.ks[0],good=ef[ri]>avg*1.1,bad=ef[ri]<avg*.9;const t=good?'<span class="tag good">得意</span>':bad?'<span class="tag bad">苦手</span>':'';
+  const g=h&&r.ks.some(x=>h.g[x]!=null)?r.ks.reduce((s,x)=>s+(h.g[x]||0),0):null;const aw=h&&r.ks.some(x=>h.aw.includes(x));const d=h&&r.ks.some(x=>h.devs[x]!=null)?av(r.ks.map(x=>h.devs[x]??50)):null;const gd=h&&h.gd&&r.ks.some(x=>h.gd[x]!=null)?av(r.ks.map(x=>h.gd[x]??50)):null;
+  return`<div class="row${good?' good':''}${gd!=null&&gd>=62?' hot':''}"><span class="n"${r.ks.length>1?' title="数学IA・数学IIBの平均（伸びは合計）"':''}>${esc(r.n)}${k.includes(':')?mtag(S,k):''}</span><span class="tg">${t}</span><span class="gr2">${gd!=null?badge(gd):''}<span class="gain${gd!=null?' t'+rank(gd):''}${aw?' aw':''}" ${g!=null?`data-to="${g}"`:''}>${g!=null?'+'+g:'—'}</span></span><span class="meter" title="学年内偏差値">${d!=null?`<i class="b${rank(d)}" style="width:${clamp((d-25)/55*100,2,100)}%"></i>`:''}</span><span class="dv">${d!=null?badge(d)+f1(d):'—'}</span></div>`}).join('')})()+
+ `<div class="legend"><span>ランク（偏差値）</span>${RK.map(([r,v])=>`<span><span class="rk r${r}">${r}</span>${v>0?v+'〜':'38未満'}</span>`).join('')}<span>伸びは同学年の同じ時期の伸びと、学力は同学年の累計と比べた偏差値</span></div>`}
+const misHTML=()=>{const m=misOf();return m?`<div class="mis"><span>今回のミッション</span><b>${esc(m.n)}</b></div>`:''};
+function recHTML(){const r=ls.get('jk-rec',{}),got=ls.get('jk-ach',{});const nx=ACH.find(a=>!got[a.id]);return r.plays?`<div class="ev rec"><span class="k">これまでの記録（通算${r.plays}回・合格${r.pass||0}回・ミッション達成${r.mis||0}回）</span>${r.best?`<span class="et">自己ベスト ${urkBadge(r.best.dev)} ${esc(r.best.name)}</span>`:'<span class="et">まだ合格した大学はない</span>'}${nx?`<small>次の実績：${esc(nx.n)}（${esc(nx.d)}）</small>`:''}</div>`:''}
+function evHTML(es){if(!es.length)return`${recHTML()}<div class="ev"><span class="et">入学式</span><small>ランドセルを背負って12年間のスタート。1年は3学期。ボタンを1回押すごとに1学期が過ぎる。各教科は授業で少しずつ伸び、さらに学習スロットの3つのリールに止まった学習（百マス計算、読書、英単語帳など）が、関係する教科を素質に応じた幅で伸ばす。同じ学習が2つ揃うと×2.4、3つで×4.5。まれにRUSHに突入し（偏差値が低いほど突入しやすい）、学習効果とレア出現率が上がる（3学期ごとに50%で継続、2回継続で超RUSH）。</small></div>`;
+ const multi=es.length>1;let o=`<div class="tcs">${es.map(h=>`<span class="tc c${h.tc}">${multi?TN[h.tm]+' ':'今学期の調子 '}${TC[h.tc].n}${TC[h.tc].m!=1?'（×'+TC[h.tc].m+'）':''}</span>`).join('')}</div>`;const base=o;
+ for(const h of es){const tl=multi?tlabel(h.T)+'・':'';
+  if(h.ch)o+=`<div class="ev ${h.ch.g?'pos':'neg'}"><span class="k">${tl}選択イベント：「${esc(h.ch.a)}」を選んだ</span><span class="et">${esc(h.ch.t)}</span><small>${esc(h.ch.q)}</small></div>`;
+  o+=h.evs.map(e=>`<div class="ev ${e.g?'pos':'neg'}"><span class="k">${tl}${PERN[e.p]}</span><span class="et">${esc(e.t)}</span><small>${esc(e.d)}</small></div>`).join('')}
+ if(o==base)o+=`<div class="ev"><span class="k">${multi?tlabel(es[0].T)+'〜'+TN[es[es.length-1].tm]:'今学期'}の出来事</span><span class="et">特に大きな出来事はなかった</span></div>`;
+ const aw=es.flatMap(h=>h.aw.map(k=>nm(k)+(multi?`（${TN[h.tm]}）`:'')));
+ if(aw.length)o+=`<div class="ev pos"><span class="et" style="color:var(--red)">覚醒！</span><small>${aw.map(esc).join('・')}の伸びが2倍になった</small></div>`;
+ const cr=es[es.length-1].carry;
+ if(cr.length)o+=`<div class="ev"><small>次の学期も継続：${cr.map(c=>`${esc(c.t)}（${tlabel(c.to)}まで）`).join('、')}</small></div>`;
+ return o}
+function yearView(){const n=S.hist.length,es=batchE(),h=aggH(es);const y=n/3|0,tm=n%3;
+ const label=n<lim()?`${YL[y]} ${TN[tm]}を過ごす`:'大学受験フェーズへ';
+ const ff=n<lim()&&tm<2&&!gateAt(n)&&!S.askPol?`<button class="btn sec" id="ff">${YL[y]}の残り${3-tm}学期をまとめて過ごす</button>`:'';
+ const ask=S.pend!=null?CHOICES[S.pend]:null;
+ const polCard=S.askPol?`<div class="ask"><span class="k">${YL[y]}の方針（いまの活動実績 ${S.act||0}）</span><span class="et">この1年をどう過ごす？</span>${Object.entries(POL).map(([k,p])=>`<button class="btn sec co" data-pol="${k}"><b>${p.n}</b><small>${p.h}</small></button>`).join('')}</div>`:'';
+ const askOv=ask&&S.auto!='all'?`<div class="askov" role="dialog" aria-modal="true" aria-labelledby="askq"><div class="ask"><span class="k">${YL[y]} ${TN[tm]}・選択イベント</span><span class="et" id="askq">${esc(ask.q)}</span>${ask.o.map((o,i)=>`<button class="btn sec co" data-co="${i}"><b>${esc(o.n)}</b><small>${esc(o.h)}</small></button>`).join('')}</div></div>`:'';
+ const act0=polCard?polCard:false?`<div class="ask"><span class="k">${YL[y]} ${TN[tm]}・選択イベント</span><span class="et">${esc(ask.q)}</span>${ask.o.map((o,i)=>`<button class="btn sec co" data-co="${i}"><b>${esc(o.n)}</b><small>${esc(o.h)}</small></button>`).join('')}</div>`:`<div class="evs">${evHTML(es)}</div>`;
+ const hd=es.length?(es.length>1?`${tlabel(es[0].T)}〜${TN[es[es.length-1].tm]}の結果`:`${tlabel(es[0].T)}の結果`):'入学前';
+ return`<div class="board"><div class="col">${slotHTML(es)}<section class="sheet"><h2>成績表 <small>${hd}</small></h2>${sheetHTML(h)}</section>
+ <section class="box ychart"><h2>総合偏差値の推移 <small>${S.hide.gr?'学期ごと':'学期ごと・薄い山は成長期'}</small></h2><div class="fig" id="chart" aria-label="総合偏差値の推移"><svg></svg></div></section></div>
+ <aside class="panel">${misHTML()}${act0}${profHTML()}<div><button class="lnk" id="restart">設定を変えて新しく始める</button></div></aside></div>${askOv}`}
+function selectView(){const d=S.draft;const L=S.hist[29];const bun=d.bun;
+ const need=bun==null?null:bun?{soc:2,kiso:2}:{sci:2,soc:1};
+ const cnt=c=>d.sel.filter(k=>cat(k)==c).length;
+ const ok=need&&Object.entries(need).every(([c,n])=>cnt(c)==n)&&d.field!==undefined;
+ const fld=need?`<div><h3>志望分野</h3><p class="note">高3の秋、この分野の大学・学部から志望校の候補が出る（受験直前に変更も可）。</p><div class="chips">${fieldsFor(bun).map(f=>`<button class="chip" data-fd="${f.i}" aria-pressed="${d.field===f.i}">${f.n}</button>`).join('')}<button class="chip" data-fd="" aria-pressed="${d.field===null}">こだわらない</button></div></div>`:'';
+ const grp=(c,list,lab)=>`<div><h3>${lab}（${need[c]}科目・選択 ${cnt(c)}）</h3><div class="chips">${list.map(s=>{const k=c+':'+s;return`<button class="chip" data-k="${k}" aria-pressed="${d.sel.includes(k)}">${s} ${mtag(S,k)}</button>`}).join('')}</div></div>`;
+ const fit=fitCount;
+ return`<section class="box"><h2>文理選択・受験科目の決定 <small>高校2年の春</small></h2><div class="in">
+ <p class="note">高1終了時の学年内偏差値：理科 ${f1(L.devs.rika)}・社会 ${f1(L.devs.shakai)}・数学IA ${f1(L.devs.m1)}・国語 ${f1(L.devs.kokugo)}・英語 ${f1(L.devs.eigo)}</p>
+ <div><h3>コース</h3><div class="chips"><button class="chip" data-b="1" aria-pressed="${bun===true}">文系（相性の良い科目 ${fit(true)}/7）</button><button class="chip" data-b="0" aria-pressed="${bun===false}">理系（相性の良い科目 ${fit(false)}/7）</button></div>
+ <p class="note">科目の横の印は、あなたの素質との相性。◎とても合う（伸び×1.2）・○合う（×1.08）・△ふつう・×合わない（×0.85）。素質が出来事で変わると相性も変わる。</p></div>
+ ${fld}${need?(bun?grp('soc',SOC,'地理歴史')+grp('kiso',KISO,'理科基礎'):grp('sci',SCI,'理科')+grp('soc',SOC,'地理歴史')):''}
+ <p class="note">文理問わず国語・英語・数学IA・数学IIB・情報を受験。共通テストは文系が社会2科目（各100点）＋理科基礎2科目（各50点）、理系が理科2科目＋社会1科目（各100点）。二次と私立は国語・英語に、社会（文系）か理科（理系）の得意な1科目。</p>
+ <button class="btn" id="selok" ${ok?'':'disabled'}>この科目で決定して高校2年を過ごす</button></div></section>`}
+
+const PRIV=()=>['P','Q'].filter(t=>S.tgt[t]!=null);
+const actB=()=>Math.min(2.5,(S.act||0)/20),aoB=()=>(S.act||0)/6.5,AO_MIN=20,AO_LINE=1.15;
+function optHTML(o,t){const u=DB[o.id];const sel=t=='N'?S.tgt.N==o.id:(S.tgt.P==o.id||S.tgt.Q==o.id);
+ const ao=t=='P'&&sel&&(S.act||0)>=AO_MIN?`<button class="chip sm aoc" data-ao="${o.id}" aria-pressed="${S.ao==o.id}">総合型選抜で受ける（活動実績で偏差値+${f1(aoB())}相当・合格ラインは一般の1.15倍）</button>`:'';
+ return`<div class="ow"><button class="opt" data-t="${t}" data-id="${o.id}" aria-pressed="${sel}"><span class="lv">${o.lab}</span><span class="jd ${judge(o.d)}">${judge(o.d)}</span><span class="u">${esc(uname(u))} ${esc(fac(u))}</span><span class="b">${t=='N'?`共テ ${u.rate}%・二次偏差値 ${f1(u.dev)}・共テ${ktX(u)}:二次${s2Full(u)}`:`ボーダー偏差値 ${f1(u.dev)}`}・${esc(kname(u))}</span></button>${ao}</div>`}
+function makeOffers(){const P=pred();const bun=S.bunri=='bun';const res={};
+ for(const t of['N','P']){let pool=DB.filter(r=>r.t==t&&r.bun==bun&&(S.field==null||fmatch(r,S.field)));if(!pool.length)pool=DB.filter(r=>r.t==t&&r.bun==bun);const sc=pool.map(r=>({id:r.id,d:t=='N'?natDiff(r,P):priDiff(r,P)}));const used=new Set();
+  res[t]=[['チャレンジ',-10,-2],['実力相応',-2,3],['安全圏',4,14]].map(([lab,lo,hi])=>{let c=sc.filter(x=>x.d>=lo&&x.d<hi&&!used.has(x.id));if(!c.length){const m=(lo+hi)/2;c=sc.filter(x=>!used.has(x.id)).sort((a,b)=>Math.abs(a.d-m)-Math.abs(b.d-m)).slice(0,6)}const x=pick(c);used.add(x.id);return{lab:x.d>=4?'安全圏':x.d>=-2?'実力相応':'チャレンジ',id:x.id,d:x.d}}).sort((a,b)=>a.d-b.d)}
+ S.todai=last().dev>=TODAI_TH&&res.N.some(o=>DB[o.id].u=='東京');if(last().dev>=TODAI_TH&&!S.todai){const td=DB.filter(r=>r.t=='N'&&r.u=='東京'&&r.bun==bun);const fm=td.filter(r=>S.field!=null&&fmatch(r,S.field));
+  const u=fm.length?pick(fm):pick(td.filter(r=>r.k!=7)),d=natDiff(u,P);res.N[0]={lab:d>=4?'安全圏':d>=-2?'実力相応':'チャレンジ',id:u.id,d};res.N.sort((a,b)=>a.d-b.d);S.todai=true}
+ S.offers=res;S.tgt={N:null,P:null,Q:null};S.ao=null}
+const TODAI_TH=70;
+function chooseView(){if(!S.offers)makeOffers();const P=pred();const np=PRIV().length;
+ return`<section class="box"><h2>志望校の決定 <small>高3・秋の模試結果をもとに提示</small></h2><div class="in">${misHTML()}
+ <div class="figs"><div><b>${f1(P.rate)}%</b><span>予想共テ得点率</span></div><div><b>${f1(P.sec)}</b><span>個別試験科目の偏差値</span></div><div><b>${S.act||0}</b><span>活動実績（本番の調子+${f1(actB())}）</span></div></div>
+ <div><h3>志望分野：${esc(fieldName())}</h3><div class="chips">${fieldsFor(S.bunri=='bun').map(f=>`<button class="chip" data-fd="${f.i}" aria-pressed="${S.field===f.i}">${f.n}</button>`).join('')}<button class="chip" data-fd="" aria-pressed="${S.field==null}">こだわらない</button></div><p class="note">分野を変えると候補が出し直される（引き直し回数は減らない）。${[...S.offers.N,...S.offers.P].every(o=>o.d<-1)?'<b style="color:var(--red)">この分野は今の学力では届きにくい大学しかない。</b>':''}</p></div>
+ <div class="two"><div class="opts"><h3>国公立（前期）を1つ</h3>${S.offers.N.map(o=>optHTML(o,'N')).join('')}${S.todai?`<p class="note"><b style="color:var(--gold,#ffd34d)">総合偏差値${TODAI_TH}以上なので、東京大が候補に入っている。</b></p>`:''}</div><div class="opts"><h3>私立を2校まで（選択 ${np}）</h3>${S.offers.P.map(o=>optHTML(o,'P')).join('')}${(S.act||0)>=AO_MIN?'':`<p class="note">活動実績が${AO_MIN}以上あると、私立1校を総合型選抜で受けられる。</p>`}</div></div>
+ <p class="note">判定はA〜Eの5段階（Cがほぼボーダー）。国公立は共テ（難しい大学ほど圧縮、東大は110点）と二次（文系 国200・数100・社100・英200、理系 国100・数200・理2科目各50・英200）の合計、私立は文系 国語・英語・社会、理系 数学・英語・理科の3科目300点で判定。総合型選抜は活動実績が加点されるが、合格ラインは一般の1.15倍。</p>
+ <div class="two"><button class="btn sec" id="rer" ${S.rer?'':'disabled'}>候補を引き直す（残り${S.rer}回）</button><button class="btn" id="apply" ${S.tgt.N!=null&&np?'':'disabled'}>この${1+np}校に出願する</button></div></div></section>`}
+
+function condRoll(){let u=rnd();for(const c of COND){if(u<c.p)return c;u-=c.p}return COND[2]}
+function doKyotsu(){const c=condRoll();const rows=ktSubs().map(([k,full])=>{const r=clamp(rateFromDev(msh(sdev(k))+c.d+actB()+nrm()*3.5),3,100);return{k,full,pt:Math.round(full*r/100)}});S.ex.kt={c,rows,tot:rows.reduce((s,r)=>s+r.pt,0)};SFX.bell();render();const N=DB[S.tgt.N];if(N&&S.ex.kt.tot/10>=N.rate)setTimeout(()=>{toast(`共テ ${S.ex.kt.tot}点　<b>ボーダー突破！</b>`,'best');SFX.border();confetti(50)},reduce?0:500)}
+function doSec(t){const u=DB[S.tgt[t]];const c=condRoll();const base=70-.5*(u.dev-50);const ao=t!='N'&&S.ao==S.tgt[t];const e={c,base,ao};
+ if(t=='N'&&u.dev>=62.5&&S.ex.kt.tot/10<u.rate-12){e.cut=true;e.pass=false;e.rows=[]}
+ else{const bon=c.d+actB()+(ao?aoB():0);e.rows=secSubs().map(k=>({k,full:100,pt:Math.round(clamp(base+2*(msh(dvOf(k))+bon-u.dev)+nrm()*6,0,100))}));e.sum=e.rows.reduce((s,r)=>s+r.pt,0);
+  e.rows.forEach(r=>r.full=100);
+  if(t!='N'){e.line=Math.round(Math.min(295,base*3*(ao?AO_LINE:1)));e.pass=e.sum>=e.line}
+  else{const nz=6;e.rows=nSubs(u).map(([k,full])=>({k,full,pt:Math.round(full/100*clamp(base+2*(msh(dvOf(k))+bon-u.dev)+nrm()*nz,0,100))}));e.sum=e.rows.reduce((s,r)=>s+r.pt,0);
+   e.X=ktX(u);e.S2=s2Full(u);e.kc=Math.round(S.ex.kt.tot*e.X/1000);e.total=e.kc+e.sum;e.max=e.X+e.S2;e.line=Math.round(u.rate*e.X/100+base*e.S2/100);e.pass=e.total>=e.line}}
+ S.ex[t]=e;(e.pass?SFX.pass:SFX.fail)();render();setTimeout(()=>e.pass?passFx(false):failFx(),reduce?0:350)}
+function condTag(c){return`<span class="cond${c.d<0?' bad':''}">調子：${c.n}</span>${actB()>=.25?` <span class="cond">本番力 +${f1(actB())}（活動実績）</span>`:''}`}
+function examView(){const ph=S.phase;const N=DB[S.tgt.N],ps=PRIV();
+ const head=`<p class="note">出願先：${esc(uname(N))} ${esc(fac(N))}（国公立前期）${ps.map(t=>{const u=DB[S.tgt[t]];return`／${esc(uname(u))} ${esc(fac(u))}（私立${S.ao==S.tgt[t]?'・総合型':''}）`}).join('')}</p>`;
+ let body='',btn='',title='';
+ if(ph=='kyotsu'){title='大学入学共通テスト <small>1月中旬・1000点満点</small>';const k=S.ex.kt;
+  body=k?`${condTag(k.c)}<div class="scroll"><table><thead><tr><th>科目</th><th class="r">得点</th><th class="r">配点</th><th class="r">得点率</th></tr></thead><tbody>${k.rows.map(r=>`<tr><td>${esc(nm(r.k))}</td><td class="r">${r.pt}</td><td class="r">${r.full}</td><td class="r">${Math.round(r.pt/r.full*100)}%</td></tr>`).join('')}</tbody><tfoot><tr><td>合計</td><td class="r">${k.tot}</td><td class="r">1000</td><td class="r">${f1(k.tot/10)}%</td></tr></tfoot></table></div><p class="note">${esc(uname(N))}のボーダー得点率は${N.rate}%。${N.dev>=62.5?`得点率が${N.rate-12}%を下回ると第1段階選抜（足切り）の恐れ。`:''}</p>`:`<p>当日の調子と実力で得点が決まる。</p>`;
+  btn=k?'<button class="btn" id="nx">私立入試へ</button>':'<button class="btn" id="tk">試験を受ける</button>'}
+ else if(ph=='shiritsu'){const t=S.cur||'P',U=DB[S.tgt[t]];title=`私立入試${ps.length>1?(t=='P'?'（1校目）':'（2校目）'):''} <small>${S.ao==S.tgt[t]?'総合型選抜':'2月上旬'}・${esc(uname(U))}</small>`;body=secBody(t,U);btn=S.ex[t]?`<button class="btn" id="nx">${t=='P'&&S.tgt.Q!=null?'2校目の私立入試へ':'国公立二次試験へ'}</button>`:'<button class="btn" id="tk">試験を受ける</button>'}
+ else{title=`国公立 前期日程 <small>2月25日・${esc(uname(N))}</small>`;body=secBody('N',N);btn=S.ex.N?'<button class="btn" id="nx">合格発表を見る</button>':'<button class="btn" id="tk">試験を受ける</button>'}
+ return`<section class="box ticket"><h2>${title}</h2><div class="in">${head}${body}${stampOf(ph)}${btn}</div></section>`}
+function stampOf(ph){const e=ph=='shiritsu'?S.ex[S.cur||'P']:ph=='kokkou'?S.ex.N:null;if(!e)return'';return e.pass?'<div class="stamp">合格</div>':'<div class="stamp ng">不合格</div>'}
+const mgOf=e=>e.cut?null:(e.total??e.sum)-e.line;
+const mgTxt=e=>{const m=mgOf(e);return m==null?'足切り':m>=0?`合格最低点を${m}点上回った`:`あと${-m}点で合格だった`};
+const mgHTML=e=>{const m=mgOf(e);return m==null?'':`<p class="mg ${m>=0?'ok':'ng'}">${m>=0?`合格最低点を <b>+${m}点</b> 上回った`:`あと <b>${-m}点</b> で合格だった…`}</p>`};
+function secBody(t,u){const e=S.ex[t];if(!e&&t=='N'){const X=ktX(u),S2=s2Full(u);return`<p>二次の科目：${esc(nSubs(u).map(([k,f])=>nmx(k)+f).join('・'))}（計${S2}点）。共テ ${S.ex.kt.tot}点（1000点満点）を<b>${X}点</b>に圧縮し、合計${X+S2}点満点で判定。${isTodai(u)?'東京大は共テを110点に圧縮する二次重視の配点。':'難しい大学ほど共テの比重が小さい。'}</p>`}
+ if(!e)return`<p>科目：${esc(secSubs().map(nmx).join('・'))}（各100点）${S.ao==S.tgt[t]?`。総合型選抜：活動実績が偏差値+${f1(aoB())}相当の加点になるが、合格ラインは一般入試の1.15倍。300点満点で判定。`:'。300点満点で判定。'}</p>`;
+ if(e.cut)return`<p><b>第1段階選抜で不合格。</b>共テ得点率 ${f1(S.ex.kt.tot/10)}% が基準（約${u.rate-12}%）に届かず、二次試験を受けられなかった。</p>`;
+ const tb=`${condTag(e.c)}<div class="scroll"><table><thead><tr><th>科目</th><th class="r">得点</th><th class="r">配点</th></tr></thead><tbody>${e.rows.map(r=>`<tr><td>${esc(nmx(r.k))}</td><td class="r">${r.pt}</td><td class="r">${r.full}</td></tr>`).join('')}</tbody><tfoot>`;
+ if(t!='N')return tb+`<tr><td>合計${e.ao?'（総合型の加点込み）':''}</td><td class="r">${e.sum}</td><td class="r">300</td></tr><tr><td>合格最低点（推定${e.ao?'・総合型は一般の1.15倍':''}）</td><td class="r">${e.line}</td><td class="r">300</td></tr></tfoot></table></div>${mgHTML(e)}`;
+ return tb+`<tr><td>二次 合計</td><td class="r">${e.sum}</td><td class="r">${e.S2}</td></tr><tr><td>共テ（${S.ex.kt.tot}点を圧縮）</td><td class="r">${e.kc}</td><td class="r">${e.X}</td></tr><tr><td>総合</td><td class="r">${e.total}</td><td class="r">${e.max}</td></tr><tr><td>合格最低点（推定）</td><td class="r">${e.line}</td><td class="r">${e.max}</td></tr></tfoot></table></div>${mgHTML(e)}`}
+function enrollView(){return`<section class="box"><h2>合格発表 <small>進学先を選ぶ</small></h2><div class="in"><div class="opts">${['N','P','Q'].filter(t=>S.tgt[t]!=null).map(t=>{const u=DB[S.tgt[t]];const ok=!!S.ex[t]?.pass;return`<button class="opt" ${ok?`data-en="${t}"`:'disabled'} aria-pressed="false"><span class="lv">${t=='N'?'国公立 前期':'私立'+(S.ao==S.tgt[t]?'（総合型）':'')}</span><span class="jd ${ok?'A':'E'}" style="font-size:15px">${ok?'合格':'不合格'}</span><span class="u">${esc(uname(u))} ${esc(fac(u))}</span><span class="b">${esc(kname(u))}</span></button>`}).join('')}</div><p class="note">合格した大学を押すと、そこへの進学が決まる。</p>${S.ronin?'':'<button class="btn sec" id="ronin">合格を辞退して浪人する</button>'}</div></section>`}
+const endMisHTML=()=>{const m=misOf();if(!m)return'';const r=ls.get('jk-rec',{});return`<div class="mis ${S.misOk?'ok':'ng'}"><span>今回のミッション ${S.misOk?'達成!!':'未達成'}</span><b>${esc(m.n)}</b><small>通算 ${r.mis||0}/${r.misTry||0}回達成</small></div>`};
+const examSumHTML=()=>`<ul class="exs">${['N','P','Q'].filter(t=>S.tgt[t]!=null&&S.ex[t]).map(t=>{const u=DB[S.tgt[t]],e=S.ex[t];return`<li class="${e.pass?'ok':'ng'}"><b>${e.pass?'合格':'不合格'}</b><span>${esc(uname(u))} ${esc(fac(u))}${t=='N'?'（国公立）':''}</span><small>${S.tgtJ?.[t]?S.tgtJ[t]+'判定・':''}${mgTxt(e)}</small></li>`}).join('')}</ul>`;
+function endView(){evalAch();const u=S.final!=null?DB[S.tgt[S.final]]:null;const h=last();const ng=S.hist.reduce((s,x)=>s+x.evs.filter(e=>e.g).length,0),nb=S.hist.reduce((s,x)=>s+x.evs.filter(e=>!e.g).length,0);
+ return`<div class="board"><section class="box"><h2>${S.ronin?'13年間':'12年間'}の結果</h2><div class="endc">${u?`<div>春から通うのは</div><div class="u">${esc(uname(u))} ${esc(fac(u))}</div><div>${S.final=='N'?'国公立':'私立'}・${esc(kname(u))}系統</div><div class="urkl">合格ランク ${urkBadge(u.dev)}${S.newBest?'<b class="nb">自己ベスト更新!!</b>':''}</div>`:(S.ronin?`<div>進学先は</div><div class="u">なし</div><div>浪人しても合格には届かなかった。</div>`:`<div>今年の進学先は</div><div class="u">なし</div><div>合格校がなかった。予備校でもう1年挑戦できる。</div>`)}</div>
+ <div class="in">${endMisHTML()}${examSumHTML()}<div class="figs"><div><b>${S.ex.kt?S.ex.kt.tot:'—'}</b><span>共テ得点 / 1000</span></div><div><b>${Math.max(...S.hist.map(x=>x.dev)).toFixed(1)}</b><span>最高偏差値</span></div><div><b>${ng}回・${nb}回</b><span>良い出来事・悪い出来事</span></div></div>
+ ${!u&&!S.ronin?'<button class="btn" id="ronin">浪人してもう1年（予備校で3学期）</button>':''}<p class="note">下のボタンから、すぐに次の12年を始められる。「今日の挑戦」は今日は全員同じ素質・同じ流れ。</p><button class="btn sec" id="restart">素質・成長期を指定して始める</button>${achHTML()}</div></section>
+ <aside class="panel"><div class="ev"><span class="et">ヒミツ設定の公開</span><small>素質は ${APT.map(a=>`${a.n} ${S.ap0[a.k]!=S.ap[a.k]?S.ap0[a.k]+'→':''}${S.ap[a.k]}`).join('・')}、成長期は ${YN[S.gp]}ごろがピークの${GW[S.gw].n}だった。</small></div><section class="box"><h2>総合偏差値の推移</h2><div class="fig" id="chart"><svg></svg></div></section>${profHTML()}</aside></div>`}
+function setupView(){const d=S.setup&&S.setup.ap?S.setup:(S.setup={ap:{},gw:null,gp:null});
+ const row=(key,list,off=0)=>{const cur=key.startsWith('ap.')?d.ap[key.slice(3)]:d[key];return`<div class="chips"><button class="chip" data-s="${key}" data-v="" aria-pressed="${cur==null}">ランダム（ヒミツ）</button>${list.map((t,i)=>`<button class="chip" data-s="${key}" data-v="${i+off}" aria-pressed="${cur===i+off}">${t}</button>`).join('')}</div>`};
+ return`<section class="box"><h2>新しい12年を始める</h2><div class="in setgrid">
+ <div><h3>素質（5項目・各1〜5）</h3><p class="note">各教科の伸びは、その教科に関わる素質の組み合わせで決まる。高いほど大きな伸びが出やすい。出来事や選択で上下することもある。</p></div>
+ ${APT.map(a=>`<div><h3>${a.n}</h3><p class="note">${a.d}</p>${row('ap.'+a.k,['1','2','3','4','5'],1)}</div>`).join('')}
+ <div><h3>成長期の長さ</h3><p class="note">一点集中型は1〜2年だけ爆発的に伸び、生涯成長型は12年間ずっと同じペースで伸びる。どの型・どのピークでも12年間の伸びの合計は同じで、伸びる時期だけが変わる。ピークを過ぎても勢いの一部は残る。</p>${row('gw',GW.map(g=>g.n))}</div>
+ <div><h3>成長期のピーク</h3>${row('gp',YN.slice(0,12))}</div>
+ <div class="two"><button class="btn sec" id="cancel">戻る</button><button class="btn" id="startg">この設定で始める</button></div><button class="btn sec" id="daily">今日の挑戦（設定はランダム・全員同じ）</button>${achHTML()}</div></section>`}
+
+function render(anim){const p=S.phase;if(S.mis==null&&S.ap0)S.mis=pickMis(S);document.body.classList.toggle('rushing',!!S.rush&&p=='year');document.body.classList.toggle('srush',!!S.rush&&S.rush.cont>=2&&p=='year');queueMicrotask(()=>{const d=$('#dock');if(d){d.innerHTML=dockHTML();d.hidden=!d.innerHTML;document.body.classList.toggle('hasdock',!d.hidden)}});setTimeout(()=>{if(S.phase=='end'&&S.newAch&&!S.achToasted&&!reduce){if(S.misOk)setTimeout(()=>{cutin('ミッション達成!!','gold');SFX.jackpot();coins(40)},500);if(S.newBest)setTimeout(()=>{toast(`自己ベスト更新　<b>合格ランク ${urank(S.runBest)}</b>`,'best');SFX.combo();stars(30)},S.misOk?1600:500)}if(S.phase=='end'&&S.newAch&&!S.achToasted){S.achToasted=true;S.newAch.forEach((id,i)=>setTimeout(()=>{const a=ACH.find(x=>x.id==id);toast(`実績解除　<b>${esc(a.n)}</b>`,'ach');SFX.trophy();confetti(40)},900+i*700))}},0);$('#track').style.gridTemplateColumns=`repeat(${S.ronin?13:12},minmax(0,1fr))`;$('#track').innerHTML=trackHTML();$('#hud').innerHTML=hudHTML();if(anim)animHud();else hudPrev=S.hist.length?{dev:last().dev,rank:last().rank}:null;
+ let v;
+ if(!DB&&['choose','kyotsu','shiritsu','kokkou','enroll','end'].includes(p))v='<section class="box"><h2>読込中</h2><div class="in"><p>大学データを読み込み中…（<span id="dbp">0</span> KB）</p></div></section>';
+ else v=p=='setup'?setupView():p=='year'?yearView():p=='mid'?midView():p=='select'?selectView():p=='choose'?chooseView():p=='enroll'?enrollView():p=='end'?endView():examView();
+ $('#app').innerHTML=v;const ov=document.querySelector('.askov .co');if(ov)setTimeout(()=>ov.focus({preventScroll:true}),reduce?0:350);document.body.classList.toggle('modal',!!ov);const c=$('#chart svg');chartRO.disconnect();if(c){chartRO.observe(c.parentNode);drawChart()}
+ if(anim&&!reduce){busy=true;const els=[...document.querySelectorAll('.gain[data-to]')];const bs=batchE(),rus=bs.map(h=>h.rush).filter(Boolean),FR=rus.some(r=>r.fr),ST=rus.some(r=>r.st),D=FR?1300:ST?700:0;const t0=performance.now()+D;
+  if(FR){const f=document.createElement('div');f.className='freeze';f.innerHTML='<span>……</span>';document.body.appendChild(f);SFX.freeze();setTimeout(()=>{f.remove();flash('rgba(255,255,255,.9)')},1150)}
+  if(ST)setTimeout(()=>{cutin(FR?'プレミアRUSH!!':'RUSH突入!!','prem');SFX.rush();stars(50);bigShake();buzz([50,30,50,30,120])},FR?1150:0);
+  const rs=[...document.querySelectorAll('.reel[data-li]')].map(e=>({e,html:e.innerHTML,L:LEARN[+e.dataset.li],done:false}));const gap=rs.length>3?120:300,rEnd=rs.length?380+rs.length*gap:0;
+  const names=LEARN.filter(L=>L.y0<=(S.hist.length-1)/3&&(S.hist.length-1)/3<=L.y1+1).map(L=>L.n);
+  rs.forEach(r=>{r.e.classList.add('spin');r.e.innerHTML=`<b class="ln">${esc(pick2(names))}</b>`});if(rs.length)SFX.spinL();
+  const rstep=t=>{const el=t-t0;rs.forEach((r,j)=>{if(r.done)return;if(el<380+(j+1)*gap){if(((el/70)|0)!=r.f){r.f=(el/70)|0;r.e.firstChild.textContent=pick2(names)}}else{r.done=true;r.e.classList.remove('spin');r.e.innerHTML=r.html;r.e.classList.add('landed');SFX.stop(r.L.r);if(r.L.r>=2)sparkleAt(r.e,r.L.r>=3?30:14);if(r.e.classList.contains('dup')&&r.e.querySelector('.dupb'))setTimeout(()=>{cutin(r.e.querySelector('.dupb').textContent.startsWith('トリプル')?'トリプル!!!':'ダブル!!','hot');SFX.jackpot()},150);else if(r.L.r>=3&&!rs.slice(0,j).some(x=>x.L.r>=3)){cutin('激レア学習!!','prem');SFX.jackpot()}}});if(rs.some(r=>!r.done))requestAnimationFrame(rstep)};if(rs.length)requestAnimationFrame(rstep);
+  setTimeout(()=>SFX.reel(),rEnd+D);const RL=rus[rus.length-1];if(RL&&RL.res)setTimeout(()=>{if(RL.res=='end'){popText('RUSH終了','dn');SFX.fail()}else if(RL.res=='super'){cutin('超RUSH突入!!','prem');SFX.jackpot();stars(70);coins(50);bigShake()}else{cutin('RUSH継続!!','gold');SFX.jackpot();coins(40)}},rEnd+D+350);const step=t=>{const el=t-t0;els.forEach((e,i)=>{const stop=rEnd+300+i*60;if(el<stop){e.textContent='+'+Math.floor(Math.random()*90+10);e.classList.add('spin')}else if(e.classList.contains('spin')){e.classList.remove('spin');e.textContent='+'+e.dataset.to;e.classList.add('landed')}});if(el<rEnd+300+els.length*60+20)requestAnimationFrame(step);else{busy=false;SFX.land()}};requestAnimationFrame(step)}}
+function pick2(a){return a[Math.floor(Math.random()*a.length)]||'？'}
+function drawChart(){const s=$('#chart svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=34,R=14,T0=14,B=24;const ds=S.hist.map(h=>h.dev);const lo=Math.floor(Math.min(38,...ds)/5)*5,hi=Math.ceil(Math.max(62,...ds)/5)*5;
+ const NN=lim(),x=i=>L+(W-L-R)*i/(NN-1),y=v=>T0+(H-T0-B)*(1-(v-lo)/(hi-lo));let o='';
+ if(!S.hide.gr||S.phase=='end'){const g=[];for(let T=0;T<NN;T++)g.push(growthAt(S.gw,S.gp,tx(T)));const mx=Math.max(...g);o+=`<path d="M${x(0)},${H-B} ${g.map((v,i)=>`L${x(i)},${H-B-(H-T0-B)*.45*v/mx}`).join(' ')} L${x(NN-1)},${H-B}Z" fill="var(--pale)"/>`}
+ const st=hi-lo>40?10:5;for(let v=lo;v<=hi;v+=st){o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" ${v==50?'':'stroke-dasharray="2 4"'}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`}
+ for(let yy=1;yy<NN/3;yy++)o+=`<line x1="${x(yy*3-.5)}" x2="${x(yy*3-.5)}" y1="${H-B}" y2="${H-B+4}" stroke="var(--rule)"/>`;
+ YN.slice(0,NN/3).forEach((n,i)=>{if(W<420&&i%2)return;o+=`<text x="${x(i*3+1)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--muted)">${n}</text>`});
+ S.hist.forEach((h,i)=>{if(h.evs.some(e=>e.g)||h.ch&&h.ch.g)o+=`<rect x="${x(i)-2.5}" y="${T0}" width="5" height="5" fill="var(--blue)"/>`;if(h.evs.some(e=>!e.g)||h.ch&&!h.ch.g)o+=`<rect x="${x(i)-2.5}" y="${T0+7}" width="5" height="5" fill="var(--red)"/>`});
+ if(ds.length){o+=`<polyline points="${ds.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>`+ds.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i==ds.length-1?5.5:2.8}" fill="var(--r${rank(v)})" stroke="var(--card)" stroke-width="1"/>`).join('');
+  const i=ds.length-1;o+=`<text x="${Math.min(Math.max(x(i),L+16),W-R-20)}" y="${y(ds[i])-10}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${f1(ds[i])}</text>`}
+ else o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--muted)">総合偏差値の推移がここに描かれる</text>`;
+ s.innerHTML=o}
+const chartRO=new ResizeObserver(()=>drawChart());
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const id=t.id;
+ if(id=='snd'){muted=!muted;try{localStorage.setItem('jk-mute',muted?'1':'0')}catch(err){}sndBtn();SFX.tap();return}
+ if(id=='go'){primary(false);return}
+ if(id=='ff'){primary(true);return}
+ if(id!='tk')SFX.tap();
+ if(id=='restart'){S.prev=S.phase;S.phase='setup';render();window.scrollTo({top:0})}
+ else if(id=='cancel'){S.phase=S.prev||'year';render()}
+ else if(id=='startg'){const d=S.setup;S=newGame(d);render()}
+ else if(id=='again'){S=newGame(null);render();window.scrollTo({top:0})}
+ else if(id=='daily'){S=newGame(null,true);render();window.scrollTo({top:0})}
+ else if(id=='ronin'){startRonin()}
+ else if(t.dataset.mid!=null){doMid(+t.dataset.mid)}
+ else if(id=='midok'){S.phase='year';window.scrollTo({top:0});advance(false)}
+ else if(t.dataset.s){const v=t.dataset.v===''?null:+t.dataset.v,k=t.dataset.s;if(k.startsWith('ap.'))S.setup.ap[k.slice(3)]=v;else S.setup[k]=v;render()}
+ else if(t.dataset.co!=null){const n=S.hist.length;S.chRes=resolve(S,n,CHOICES[S.pend],+t.dataset.co);S.pend=null;advance(S.ff)}
+ else if(t.dataset.b!=null){S.draft={bun:t.dataset.b=='1',sel:[]};render()}
+ else if(t.dataset.fd!=null){const v=t.dataset.fd===''?null:+t.dataset.fd;if(S.phase=='choose'){if(S.field!==v){S.field=v;makeOffers()}}else S.draft.field=v;render()}
+ else if(t.dataset.k){const d=S.draft,k=t.dataset.k,c=cat(k),need=d.bun?{soc:2,kiso:2}:{sci:2,soc:1};
+  if(d.sel.includes(k))d.sel=d.sel.filter(x=>x!=k);else{const same=d.sel.filter(x=>cat(x)==c);if(same.length>=need[c])d.sel=d.sel.filter(x=>x!=same[0]);d.sel.push(k)}render()}
+ else if(id=='selok'){window.scrollTo({top:0});confirmSel(S.draft)}
+ else if(t.dataset.auto){startAuto(t.dataset.auto)}
+ else if(id=='astop'||id=='astop2'){stopAuto()}
+ else if(t.dataset.spd!=null){S.spd=+t.dataset.spd;render()}
+ else if(t.dataset.t){const id=+t.dataset.id;if(t.dataset.t=='N')S.tgt.N=id;else if(S.tgt.P==id){if(S.ao==id)S.ao=null;S.tgt.P=S.tgt.Q;S.tgt.Q=null}else if(S.tgt.Q==id){if(S.ao==id)S.ao=null;S.tgt.Q=null}else if(S.tgt.P==null)S.tgt.P=id;else{if(S.ao==S.tgt.Q)S.ao=null;S.tgt.Q=id}render()}
+ else if(t.dataset.ao){const id=+t.dataset.ao;S.ao=S.ao==id?null:id;render()}
+ else if(t.dataset.pol){choosePol(t.dataset.pol)}
+ else if(id=='rer'){S.rer--;makeOffers();render()}
+ else if(id=='apply'){applyTargets()}
+ else if(id=='tk'){if(S.phase=='kyotsu')doKyotsu();else doSec(S.phase=='shiritsu'?S.cur||'P':'N')}
+ else if(id=='nx'){nextExam()}
+ else if(t.dataset.en){S.final=t.dataset.en;S.phase='end';SFX.end();render();window.scrollTo({top:0});setTimeout(()=>passFx(true),reduce?0:300)}
+});
+
+async function loadDB(){const st=$('#dbst');try{const r=await fetch('unis.json',{cache:'no-cache'});const rd=r.body.getReader();let n=0,parts=[];
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const kb=Math.round(n/1024);st.textContent=`大学データ読込中… ${kb} KB`;const p=$('#dbp');if(p)p.textContent=kb}
+ const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+ DB=JSON.parse(txt).map((r,id)=>({id,t:r[0],u:r[1],f:r[2],g:r[3],k:r[4],bun:r[4]<4,dev:r[5],rate:r[6],sub:r[7]??(r[4]==7?medSub(r[2],r[3]):''),ks:(r[8]||String(r[4])).split('').map(Number)}));
+ st.textContent=`収録：国公立 ${DB.filter(r=>r.t=='N').length} 学部・私立 ${DB.filter(r=>r.t=='P').length} 学部`;
+ if(!['year','select','setup'].includes(S.phase))render()}catch(err){st.textContent='大学データを読み込めなかった。ページを再読み込みしてほしい。'}}
+
+const start=d=>{S=d&&d.v==2&&d.phase&&d.ap&&d.pop&&d.pop.gain&&d.pop.cat.length==NP&&d.sch&&d.act!=null&&d.hist&&(!d.hist.length||d.hist[0].T!=null)?d:newGame(null);S.y=S.hist.length;S.askPol=false;if(S.phase=='setup'&&!S.setup)S.phase='year';sndBtn();fxInit();render();loadDB();if(S.auto)autoTimer=setTimeout(autoStep,600)};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
